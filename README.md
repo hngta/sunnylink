@@ -18,7 +18,39 @@ are initiated by the device and may still require internet access.
 
 通过 **行车记录** 预览并下载设备录像。需要设备支持 SunnyConf 行车记录接口。
 
-See the [branch maintenance guide](docs/branch-maintenance.md) for the merge order.
+本仓库的 `main` 保留上游版本，`dev` 基于参考仓库的 `hunt`，并提供下述单文件构建。
+参考仓库的分支关系见[分支维护指南](docs/branch-maintenance.md)。
+
+## Offline single-file build
+
+1. Install Node.js 22.12+ and run `pnpm install --frozen-lockfile`.
+2. Run `pnpm build:offline`. Open `build-offline/SunnyLink-Offline.html` in your browser.
+3. Open **My Devices → Pair Device**. Enter your comma's private IP or a resolvable `.local` hostname (port `8765` by default) and its SunnyConf pairing code.
+
+1. 安装 Node.js 22.12 或更新版本，然后运行 `pnpm install --frozen-lockfile`。
+2. 运行 `pnpm build:offline`，用浏览器打开 `build-offline/SunnyLink-Offline.html`。
+3. 打开 **我的设备 → 配对设备**，输入局域网 IP 或可解析的 `.local` 主机名（默认端口 `8765`），以及设备上设置的 SunnyConf 配对码。
+
+The browser and comma device must share a local network. If your browser refuses LAN access from a local file, serve a copy named `index.html` with a local HTTP server and open that server's root URL. When a local web server serves the offline page, the pairing dialog suggests the page hostname with SunnyConf port 8765 without scanning the network. If the page is opened from a file or the server is on a different device, enter the SunnyConf address manually. The regular web build retains automatic discovery. Successful pairings are saved in this browser so that a device can be selected and reconnected without typing the code again. The pairing code is never saved.
+
+浏览器与 comma 必须处于同一局域网。若浏览器限制本地文件访问局域网，可将 HTML 的副本命名为 `index.html`，用本机 HTTP 服务打开根地址。从局域网网页服务器打开离线版时，配对弹窗自动填入当前网页的主机名和 SunnyConf 默认端口 8765，无需扫描网络。如果直接打开文件，或网页服务器和 SunnyConf 不在同一台设备上，请手动填写 SunnyConf 地址。常规网页版本仍支持自动发现。配对成功后，当前浏览器会保存设备地址和配对令牌，下次可直接选择设备连接。配对码不会被保存。
+
+The single file contains the application and map region labels. Model and map data downloads are initiated by the comma device and may require internet access there. Availability of device details and operations depends on the installed [SunnyConf daemon](https://github.com/Falseclock/sunnyconf). The region labels come from the [mapd catalogs](https://github.com/pfeiferj/openpilot-mapd).
+
+单文件包含应用与地图地区名称。设备端实际下载模型和地图数据时可能需要互联网。设备详情与操作以已安装的 SunnyConf 服务所提供的接口为准。地区名称来自原地图页使用的 mapd 目录。
+
+### 作为 openpilot 构建子模块
+
+在 `sp-dev` 中可将本仓库作为 Git 子模块并固定到 `dev` 的一个提交。CI 检出子模块后，
+在宿主机上进入子模块目录执行 `pnpm install --frozen-lockfile` 和 `pnpm build:offline`。
+不要读取浮动的 `dev` 分支头或下载 latest Release；由父仓库的 Git 子模块指针决定构建版本。
+
+发布包只需从 SunnyLink 拷贝生成的 `build-offline/SunnyLink-Offline.html`，不需要前端源码、
+`node_modules` 或设备上的 Node.js。openpilot 的发布脚本递归复制 Git 跟踪文件，接入时应从该
+复制步骤中排除 SunnyLink 子模块目录，并显式拷贝和验证上述未跟踪的 HTML 产物。
+例如，可将其作为设备静态服务的 `index.html`，通过 `http://设备IP:8766/` 访问：
+网页会默认连接同一主机的 SunnyConf API（`8765`），仍需配对码。静态服务由设备侧提供，
+不属于这个前端子模块。
 
 ## Upstream project reference
 

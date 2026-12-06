@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { routeHref, routeUrl } from '$lib/sunnyconf/navigation';
+	import { routeHref, routeUrl, singleFile } from '$lib/sunnyconf/navigation';
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.png';
 	import { page } from '$app/state';
@@ -541,6 +541,7 @@
 	onMount(async () => {
 		const { pwaInfo } = await import('virtual:pwa-info');
 		if (pwaInfo) {
+			if (singleFile) return;
 			const { registerSW } = await import('virtual:pwa-register');
 			// registerType: 'autoUpdate' (vite.config.ts) handles SW activation itself.
 			// A manual updateSW(true) here reloads the page on every SW update — in dev
@@ -599,7 +600,7 @@
 					class="fixed top-0 right-0 left-0 z-50 bg-[var(--sl-bg-page)] lg:left-[18rem]"
 					style="padding-top: env(safe-area-inset-top);"
 				>
-					<GlobalStatusBanner />
+					{#if !singleFile}<GlobalStatusBanner />{/if}
 					<ForceOffroadBanner />
 					<header
 						class="w-full border-b border-[var(--sl-border)] bg-[var(--sl-bg-page)] px-4 py-2.5 sm:px-6"

@@ -1,5 +1,6 @@
 import { goto as navigate } from '$app/navigation';
 
+export const singleFile = import.meta.env.VITE_SINGLE_FILE === '1';
 const virtualOrigin = 'https://sunnylink.invalid';
 
 export function routeHref(path: string | undefined) {

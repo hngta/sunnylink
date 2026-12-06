@@ -4,9 +4,16 @@
 	import { LocateFixed, Radio, X } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 	import { invalidate } from '$app/navigation';
-	import { goto } from '$lib/sunnyconf/navigation';
+	import { goto, singleFile } from '$lib/sunnyconf/navigation';
 	import { deviceState } from '$lib/stores/device.svelte';
-	import { DeviceError, listPeers, pair, reconnect, type Peer } from '$lib/sunnyconf/connection';
+	import {
+		DeviceError,
+		listPeers,
+		offlineDeviceAddress,
+		pair,
+		reconnect,
+		type Peer
+	} from '$lib/sunnyconf/connection';
 	import { discoverDevice } from '$lib/sunnyconf/discovery';
 	import { t } from '$lib/i18n/i18n.svelte';
 	import { portal } from '$lib/utils/portal';
@@ -45,6 +52,10 @@
 		addressEdited = false;
 		pin = '';
 		error = '';
+		if (singleFile) {
+			address = offlineDeviceAddress(window.location);
+			return;
+		}
 		untrack(() => void search());
 		return () => discovery?.abort();
 	});
@@ -252,26 +263,30 @@
 								disabled={pending}
 								oninput={() => (addressEdited = true)}
 							/>
-							<button
-								type="button"
-								class="btn btn-square btn-ghost"
-								onclick={searchAgain}
-								disabled={pending || discoveryState === 'searching'}
-								aria-label={t('Find SunnyConf devices')}
-								title={t('Find SunnyConf devices')}
-							>
-								<LocateFixed size={18} aria-hidden="true" />
-							</button>
+							{#if !singleFile}
+								<button
+									type="button"
+									class="btn btn-square btn-ghost"
+									onclick={searchAgain}
+									disabled={pending || discoveryState === 'searching'}
+									aria-label={t('Find SunnyConf devices')}
+									title={t('Find SunnyConf devices')}
+								>
+									<LocateFixed size={18} aria-hidden="true" />
+								</button>
+							{/if}
 						</div>
-						<p role="status" class="text-xs text-[var(--sl-text-2)]">
-							{t(
-								discoveryState === 'searching'
-									? 'Searching for SunnyConf…'
-									: discoveryState === 'found'
-										? 'SunnyConf found.'
-										: 'No device found. Enter its address manually.'
-							)}
-						</p>
+						{#if !singleFile}
+							<p role="status" class="text-xs text-[var(--sl-text-2)]">
+								{t(
+									discoveryState === 'searching'
+										? 'Searching for SunnyConf…'
+										: discoveryState === 'found'
+											? 'SunnyConf found.'
+											: 'No device found. Enter its address manually.'
+								)}
+							</p>
+						{/if}
 					</div>
 					<label class="flex flex-col gap-1.5 text-sm">
 						{t('Pairing code')}
