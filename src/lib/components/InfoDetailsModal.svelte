@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { Info, X } from 'lucide-svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
@@ -45,7 +46,7 @@
 			class="absolute inset-0 bg-[var(--sl-overlay)]"
 			transition:fade={{ duration: 150 }}
 			onclick={close}
-			aria-label="Close details"
+			aria-label={t('Close details')}
 		></button>
 		<div
 			class="relative w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--sl-border)] bg-[var(--sl-bg-elevated)] shadow-2xl"
@@ -68,7 +69,7 @@
 				<button
 					class="ml-2 rounded-lg p-1.5 text-[var(--sl-text-3)] transition-colors hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)]"
 					onclick={close}
-					aria-label="Close"
+					aria-label={t('Close')}
 				>
 					<X size={16} />
 				</button>
@@ -85,7 +86,7 @@
 					class="btn text-[var(--sl-text-2)] btn-ghost transition-transform hover:text-[var(--sl-text-1)] active:scale-[0.98]"
 					onclick={close}
 				>
-					Close
+					{t('Close')}
 				</button>
 			</div>
 		</div>

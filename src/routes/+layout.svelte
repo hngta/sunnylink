@@ -60,7 +60,10 @@
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 
-	import { t } from '$lib/i18n/i18n.svelte';
+	import { locale, t } from '$lib/i18n/i18n.svelte';
+	$effect(() => {
+		document.documentElement.lang = locale.language === 'zh' ? 'zh-Hans' : 'en';
+	});
 
 	let { children, data } = $props();
 

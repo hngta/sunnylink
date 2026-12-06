@@ -14,6 +14,8 @@ Run `pnpm install --frozen-lockfile`, then `pnpm dev` for development or
 blocks access from an HTTPS page to an HTTP device. Model and map downloads
 are initiated by the device and may still require internet access.
 
+默认使用简体中文，可在 **偏好设置 → 语言** 切换。没有译文的设置保留设备原文。
+
 ## Upstream project reference
 
 ## What It Is
