@@ -18,6 +18,8 @@ are initiated by the device and may still require internet access.
 
 通过 **行车记录** 预览并下载设备录像。需要设备支持 SunnyConf 行车记录接口。
 
+See the [branch maintenance guide](docs/branch-maintenance.md) for the merge order.
+
 ## Upstream project reference
 
 ## What It Is
