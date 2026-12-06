@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
@@ -194,9 +195,9 @@
 							type="button"
 							class="shrink-0 rounded-md border border-[var(--sl-border)] bg-[var(--sl-bg-surface)] px-2.5 py-1 text-[0.75rem] font-medium text-[var(--sl-text-1)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.96] active:bg-[var(--sl-bg-subtle)]"
 							onclick={handleRefreshStatus}
-							aria-label="Refresh device status"
+							aria-label={t('Refresh device status')}
 						>
-							Refresh
+							{t('Refresh')}
 						</button>
 					</div>
 				{/key}

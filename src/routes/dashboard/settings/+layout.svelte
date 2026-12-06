@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import { schemaState } from '$lib/stores/schema.svelte';
 	import { preferences } from '$lib/stores/preferences.svelte';
@@ -351,12 +352,14 @@
 				<div class="rounded-full bg-primary/10 p-1.5 text-primary">
 					<Wifi size={16} />
 				</div>
-				<p class="flex-1 text-sm font-medium text-[var(--sl-text-1)]">Device Connection Required</p>
+				<p class="flex-1 text-sm font-medium text-[var(--sl-text-1)]">
+					{t('Device Connection Required')}
+				</p>
 				<button
 					class="btn text-[var(--sl-text-2)] btn-ghost transition-all duration-100 btn-xs active:scale-[0.94] active:bg-[var(--sl-bg-subtle)]"
 					onclick={() => dismissHelp(false)}
 				>
-					Dismiss
+					{t('Dismiss')}
 				</button>
 			</div>
 			<div class="space-y-2 px-4 py-3">
@@ -380,7 +383,7 @@
 					class="btn text-[var(--sl-text-2)] btn-ghost transition-all duration-100 btn-xs active:scale-[0.94] active:bg-[var(--sl-bg-subtle)]"
 					onclick={() => dismissHelp(true)}
 				>
-					Don't show again
+					{t("Don't show again")}
 				</button>
 			</div>
 		</div>
@@ -400,8 +403,8 @@
 				<AlertTriangle size={16} class="shrink-0 text-orange-600 dark:text-orange-400" />
 				<div class="flex-1">
 					<p class="text-sm text-orange-800 dark:text-orange-200/80">
-						<span class="font-medium">Connection error</span> — Unable to reach device. Settings may
-						be outdated.
+						<span class="font-medium">{t('Connection error')}</span> — Unable to reach device. Settings
+						may be outdated.
 					</p>
 					{#if lastRetryAt}
 						<p class="mt-0.5 text-[0.6875rem] text-orange-600/60 dark:text-orange-300/50">
@@ -414,10 +417,11 @@
 				<div class="flex-1">
 					<p class="text-sm text-amber-800 dark:text-yellow-200/80">
 						{#if retryFailed}
-							<span class="font-medium">Still offline</span> — Device not reachable. Showing cached settings.
+							<span class="font-medium">{t('Still offline')}</span> — Device not reachable. Showing cached
+							settings.
 						{:else}
-							<span class="font-medium">Offline</span> — Showing cached settings. Changes disabled until
-							device is online.
+							<span class="font-medium">{t('Offline')}</span> — Showing cached settings. Changes disabled
+							until device is online.
 						{/if}
 					</p>
 					{#if lastRetryAt}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { page } from '$app/state';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import { schemaState } from '$lib/stores/schema.svelte';
@@ -201,7 +202,7 @@
 </script>
 
 <SettingsPageShell
-	title="Vehicle"
+	title={t('Vehicle')}
 	description="Fingerprint and platform selection"
 	syncStatus={sync.status}
 	onRefresh={() => {
@@ -217,7 +218,7 @@
 	{#if deviceId}
 		<!-- Vehicle section: selector card -->
 		<div class="px-4">
-			<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">Vehicle</p>
+			<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">{t('Vehicle')}</p>
 		</div>
 		<div class="mt-3">
 			<VehicleSelector

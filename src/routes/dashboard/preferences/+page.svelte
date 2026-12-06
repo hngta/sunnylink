@@ -6,6 +6,7 @@
 	import { browser } from '$app/environment';
 	import SelectDropdown from '$lib/components/SelectDropdown.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+	import { locale, setLanguage, t } from '$lib/i18n/i18n.svelte';
 	import { toast } from 'svelte-sonner';
 
 	const isDev =
@@ -15,9 +16,9 @@
 		const deviceId = deviceState.selectedDeviceId;
 		if (deviceId) {
 			schemaState.clearCache(deviceId);
-			toast.success('Schema cache cleared. Will re-fetch on next page load.');
+			toast.success(t('Schema cache cleared. Will re-fetch on next page load.'));
 		} else {
-			toast.error('No device selected.');
+			toast.error(t('No device selected.'));
 		}
 	}
 
@@ -25,9 +26,9 @@
 		const deviceId = deviceState.selectedDeviceId;
 		if (deviceId) {
 			pendingChanges.clearAll(deviceId);
-			toast.success('Pending changes cleared.');
+			toast.success(t('Pending changes cleared.'));
 		} else {
-			toast.error('No device selected.');
+			toast.error(t('No device selected.'));
 		}
 	}
 
@@ -56,27 +57,40 @@
 <div class="mx-auto w-full max-w-2xl space-y-6 xl:max-w-3xl">
 	<div class="px-4">
 		<h2 class="text-[24px] leading-[32px] font-medium tracking-[-0.16px] text-[var(--sl-text-1)]">
-			Preferences
+			{t('Preferences')}
 		</h2>
 		<p class="mt-1 text-[0.8125rem] font-[450] text-[var(--sl-text-2)]">
-			Manage your local interface settings. These preferences are stored in your browser.
+			{t('Manage your local interface settings. These preferences are stored in your browser.')}
 		</p>
 	</div>
 
 	<div class="px-4">
-		<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">Appearance</p>
+		<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">{t('Appearance')}</p>
 		<p class="mt-0.5 text-[0.8125rem] font-[450] text-[var(--sl-text-2)]">
-			Theme and visual preferences
+			{t('Theme and visual preferences')}
 		</p>
 	</div>
 	<div
 		class="overflow-hidden rounded-xl border border-[var(--sl-border)] bg-[var(--sl-bg-surface)]"
 	>
+		<div class="flex items-center justify-between border-b border-[var(--sl-border)] px-4 py-3.5">
+			<label for="sunnylink-language" class="text-[0.8125rem] font-medium">{t('Language')}</label>
+			<select
+				id="sunnylink-language"
+				class="select select-sm"
+				value={locale.language}
+				onchange={(event) => setLanguage(event.currentTarget.value === 'en' ? 'en' : 'zh')}
+			>
+				<option value="zh">简体中文</option>
+				<option value="en">English</option>
+			</select>
+		</div>
+
 		<div class="flex items-center justify-between px-4 py-3.5">
 			<div>
-				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">Theme</p>
+				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">{t('Theme')}</p>
 				<p class="mt-0.5 text-[0.75rem] text-[var(--sl-text-2)]">
-					Choose your preferred color scheme
+					{t('Choose your preferred color scheme')}
 				</p>
 			</div>
 			<ThemeToggle />
@@ -84,9 +98,9 @@
 	</div>
 
 	<div class="px-4">
-		<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">Display</p>
+		<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">{t('Display')}</p>
 		<p class="mt-0.5 text-[0.8125rem] font-[450] text-[var(--sl-text-2)]">
-			Page behavior and information display
+			{t('Page behavior and information display')}
 		</p>
 	</div>
 	<div
@@ -97,10 +111,10 @@
 				<label
 					for="pref-device-online-help"
 					class="cursor-pointer text-[0.8125rem] font-medium text-[var(--sl-text-1)]"
-					>Device Connection Help</label
+					>{t('Device Connection Help')}</label
 				>
 				<p class="mt-0.5 text-[0.75rem] text-[var(--sl-text-2)]">
-					Show the explanation modal when visiting settings
+					{t('Show the explanation modal when visiting settings')}
 				</p>
 			</div>
 			<input
@@ -130,10 +144,10 @@
 				<label
 					for="pref-legacy-banner"
 					class="cursor-pointer text-[0.8125rem] font-medium text-[var(--sl-text-1)]"
-					>Legacy Device Banner</label
+					>{t('Legacy Device Banner')}</label
 				>
 				<p class="mt-0.5 text-[0.75rem] text-[var(--sl-text-2)]">
-					Show the top banner when this device runs legacy sunnylink
+					{t('Show the top banner when this device runs legacy sunnylink')}
 				</p>
 			</div>
 			<input
@@ -158,9 +172,9 @@
 	</div>
 
 	<div class="px-4">
-		<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">Data</p>
+		<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">{t('Data')}</p>
 		<p class="mt-0.5 text-[0.8125rem] font-[450] text-[var(--sl-text-2)]">
-			Manage cached data and local storage
+			{t('Manage cached data and local storage')}
 		</p>
 	</div>
 	<div
@@ -168,16 +182,18 @@
 	>
 		<div class="flex items-center justify-between px-4 py-3.5">
 			<div>
-				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">Clear Schema Cache</p>
+				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
+					{t('Clear Schema Cache')}
+				</p>
 				<p class="mt-0.5 text-[0.75rem] text-[var(--sl-text-2)]">
-					Force re-fetch of settings schema from device
+					{t('Force re-fetch of settings schema from device')}
 				</p>
 			</div>
 			<button
 				class="rounded-lg border border-[var(--sl-border)] px-3 py-1.5 text-[0.75rem] font-medium text-[var(--sl-text-2)] transition-colors hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)]"
 				onclick={clearSchemaCache}
 			>
-				Clear
+				{t('Clear')}
 			</button>
 		</div>
 
@@ -185,16 +201,18 @@
 
 		<div class="flex items-center justify-between px-4 py-3.5">
 			<div>
-				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">Clear Pending Changes</p>
+				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
+					{t('Clear Pending Changes')}
+				</p>
 				<p class="mt-0.5 text-[0.75rem] text-[var(--sl-text-2)]">
-					Remove all pending settings changes for current device
+					{t('Remove all pending settings changes for current device')}
 				</p>
 			</div>
 			<button
 				class="rounded-lg border border-[var(--sl-border)] px-3 py-1.5 text-[0.75rem] font-medium text-[var(--sl-text-2)] transition-colors hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)]"
 				onclick={clearPendingChanges}
 			>
-				Clear
+				{t('Clear')}
 			</button>
 		</div>
 
@@ -202,25 +220,27 @@
 
 		<div class="flex items-center justify-between px-4 py-3.5">
 			<div>
-				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">Clear All Cached Data</p>
+				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
+					{t('Clear All Cached Data')}
+				</p>
 				<p class="mt-0.5 text-[0.75rem] text-[var(--sl-text-2)]">
-					Remove all cached schemas, values, and pending changes
+					{t('Remove all cached schemas, values, and pending changes')}
 				</p>
 			</div>
 			<button
 				class="rounded-lg border border-red-500/30 px-3 py-1.5 text-[0.75rem] font-medium text-red-400 transition-colors hover:bg-red-500/10"
 				onclick={clearAllLocalData}
 			>
-				Clear All
+				{t('Clear All')}
 			</button>
 		</div>
 	</div>
 
 	{#if isDev}
 		<div class="px-4">
-			<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">Developer</p>
+			<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">{t('Developer')}</p>
 			<p class="mt-0.5 text-[0.8125rem] font-[450] text-[var(--sl-text-2)]">
-				Debug tools and diagnostics
+				{t('Debug tools and diagnostics')}
 			</p>
 		</div>
 		<div
@@ -231,10 +251,10 @@
 					<label
 						for="pref-debug-mode"
 						class="cursor-pointer text-[0.8125rem] font-medium text-[var(--sl-text-1)]"
-						>Debug Mode</label
+						>{t('Debug Mode')}</label
 					>
 					<p class="mt-0.5 text-[0.75rem] text-[var(--sl-text-2)]">
-						Show setting keys instead of labels
+						{t('Show setting keys instead of labels')}
 					</p>
 				</div>
 				<input

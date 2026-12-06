@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import { Athenav0Client } from '$lib/api/client';
 	import { logtoClient } from '$lib/logto/auth.svelte';
@@ -161,7 +162,7 @@
 			onclick={() => {
 				if (!pushing && !fetchingLatest) open = false;
 			}}
-			aria-label="Close modal"
+			aria-label={t('Close modal')}
 			disabled={pushing || fetchingLatest}
 		></button>
 		<div
@@ -169,7 +170,7 @@
 			transition:fly={{ y: 8, duration: 150, easing: cubicOut, opacity: 0 }}
 		>
 			<div class="border-b border-[var(--sl-border)] bg-[var(--sl-bg-input)] p-6">
-				<h3 class="text-xl font-bold text-[var(--sl-text-1)]">Review Changes</h3>
+				<h3 class="text-xl font-bold text-[var(--sl-text-1)]">{t('Review Changes')}</h3>
 				<p class="mt-1 text-[var(--sl-text-2)]">
 					You are about to push {changeList.length} setting{changeList.length === 1 ? '' : 's'} to
 					{#if alias && alias !== deviceId}
@@ -185,7 +186,7 @@
 				{#if fetchingLatest}
 					<div class="flex flex-col items-center justify-center py-8 text-[var(--sl-text-2)]">
 						<Loader2 size={32} class="mb-4 animate-spin" />
-						<p>Checking for latest changes...</p>
+						<p>{t('Checking for latest changes...')}</p>
 					</div>
 				{:else}
 					{#if error}
@@ -230,7 +231,7 @@
 					onclick={() => (open = false)}
 					disabled={pushing || fetchingLatest}
 				>
-					Cancel
+					{t('Cancel')}
 				</button>
 				<button
 					class="btn min-w-[120px] transition-all duration-100 btn-primary active:scale-[0.97] active:bg-primary/80 disabled:active:scale-100"

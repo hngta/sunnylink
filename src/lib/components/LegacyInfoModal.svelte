@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
@@ -65,7 +66,7 @@
 				type="button"
 				class="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.88] active:bg-[var(--sl-bg-subtle)]"
 				onclick={dismiss}
-				aria-label="Dismiss"
+				aria-label={t('Dismiss')}
 			>
 				<X size={16} />
 			</button>
@@ -74,7 +75,7 @@
 				id="legacy-modal-title"
 				class="pr-10 text-[1.125rem] font-semibold tracking-[-0.01em] text-[var(--sl-text-1)]"
 			>
-				A newer sunnypilot pairs better with sunnylink 2.0
+				{t('A newer sunnypilot pairs better with sunnylink 2.0')}
 			</h2>
 			<p class="mt-2 text-[0.875rem] leading-relaxed text-[var(--sl-text-2)]">
 				Recommended: update sunnypilot for the changes that work alongside sunnylink 2.0. You'll
@@ -83,15 +84,15 @@
 			<ul class="mt-3 space-y-1.5 text-[0.8125rem] text-[var(--sl-text-2)]">
 				<li class="flex gap-2">
 					<span class="text-primary">•</span>
-					<span>The latest settings + toggles</span>
+					<span>{t('The latest settings + toggles')}</span>
 				</li>
 				<li class="flex gap-2">
 					<span class="text-primary">•</span>
-					<span>Live vehicle data + capability refresh</span>
+					<span>{t('Live vehicle data + capability refresh')}</span>
 				</li>
 				<li class="flex gap-2">
 					<span class="text-primary">•</span>
-					<span>The full sunnylink 2.0 experience</span>
+					<span>{t('The full sunnylink 2.0 experience')}</span>
 				</li>
 			</ul>
 
@@ -100,7 +101,7 @@
 				onclick={learnMore}
 				class="mt-5 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-[0.875rem] font-medium text-white transition-all duration-100 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] active:bg-primary/80"
 			>
-				<span>Learn more</span>
+				<span>{t('Learn more')}</span>
 				<ArrowRight size={14} aria-hidden="true" />
 			</button>
 		</div>

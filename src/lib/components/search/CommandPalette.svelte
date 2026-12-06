@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, t } from '$lib/i18n/i18n.svelte';
 	import { Search, X, CornerDownLeft, ArrowUp, ArrowDown, Clock, Sparkles } from 'lucide-svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
@@ -12,6 +13,7 @@
 	import { portal } from '$lib/utils/portal';
 	import { goto } from '$app/navigation';
 	import type { FuseResultMatch } from 'fuse.js';
+	import { settingTitles } from '$lib/i18n/setting-titles';
 
 	interface DisplayResult {
 		key: string;
@@ -41,18 +43,18 @@
 		getAllSettings(settings, true, false).filter((s) => !s.hidden || MODEL_SETTINGS.includes(s.key))
 	);
 
-	const MIN_QUERY_LENGTH = 3;
+	let query = $derived(searchState.query.trim());
+	let minimumQueryLength = $derived(/\p{Script=Han}/u.test(query) ? 2 : 3);
 
 	let results: DisplayResult[] = $derived.by(() => {
-		const q = searchState.query.trim();
-		if (q.length < MIN_QUERY_LENGTH) return [];
+		if (query.length < minimumQueryLength) return [];
 
 		const schema =
 			deviceId && schemaState.hasSchema(deviceId) ? schemaState.schemas[deviceId] : undefined;
 
 		if (schema) {
 			const currentBrand = schemaState.capabilities[deviceId!]?.brand || undefined;
-			return searchSchemaItems(q, schema, deviceValues, currentBrand).map((r) => ({
+			return searchSchemaItems(query, schema, deviceValues, currentBrand).map((r) => ({
 				key: r.item.key,
 				anchorKey: r.item.anchorKey,
 				title: r.item.title,
@@ -66,7 +68,7 @@
 		}
 
 		// Legacy path: SETTINGS_DEFINITIONS for non-schema devices.
-		return searchSettings(q, searchable, deviceValues)
+		return searchSettings(query, searchable, deviceValues)
 			.slice(0, 20)
 			.map((r) => {
 				const isModel = MODEL_SETTINGS.includes(r.setting.key);
@@ -269,7 +271,7 @@
 		class="fixed inset-x-0 top-0 z-[70] mx-auto w-full max-w-xl touch-none md:top-[12vh] md:px-4"
 		role="dialog"
 		aria-modal="true"
-		aria-label="Search settings"
+		aria-label={t('Search settings')}
 		tabindex="-1"
 		onkeydown={handleTab}
 		use:portal
@@ -289,7 +291,7 @@
 					bind:this={inputRef}
 					type="text"
 					bind:value={searchState.query}
-					placeholder="Search settings…"
+					placeholder={t('Search settings…')}
 					autocomplete="off"
 					autocapitalize="off"
 					autocorrect="off"
@@ -304,7 +306,7 @@
 				{#if searchState.query}
 					<button
 						class="flex h-7 w-7 items-center justify-center rounded-md text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] active:scale-[0.88] active:bg-[var(--sl-bg-subtle)]"
-						aria-label="Clear query"
+						aria-label={t('Clear query')}
 						onclick={() => {
 							searchState.clear();
 							inputRef?.focus();
@@ -315,7 +317,7 @@
 				{/if}
 				<button
 					class="rounded-md border border-[var(--sl-border)] bg-[var(--sl-bg-elevated)] px-1.5 py-0.5 text-[0.6875rem] font-medium text-[var(--sl-text-3)] transition-all duration-100 hover:text-[var(--sl-text-1)] active:scale-[0.92] active:bg-[var(--sl-bg-subtle)]"
-					aria-label="Close"
+					aria-label={t('Close')}
 					onclick={() => searchState.close()}
 				>
 					esc
@@ -323,20 +325,25 @@
 			</div>
 
 			<div bind:this={listRef} class="flex-1 touch-pan-y overflow-y-auto overscroll-contain">
-				{#if searchState.query.trim() && searchState.query.trim().length < MIN_QUERY_LENGTH}
+				{#if query && query.length < minimumQueryLength}
 					<div class="px-4 py-10 text-center text-sm text-[var(--sl-text-2)]">
-						Keep typing — at least {MIN_QUERY_LENGTH} characters.
+						{t('Keep typing — at least {count} characters.', { count: minimumQueryLength })}
 					</div>
 				{:else if searchState.query.trim() && results.length === 0}
 					<div class="px-4 py-10 text-center text-sm text-[var(--sl-text-2)]">
-						No settings match "<span class="font-medium text-[var(--sl-text-1)]"
-							>{searchState.query}</span
-						>".
+						{t('No settings match “{query}”.', { query: searchState.query })}
 					</div>
 				{:else if searchState.query.trim()}
-					<ul id="command-palette-list" role="listbox" class="py-1" aria-label="Search results">
+					<ul
+						id="command-palette-list"
+						role="listbox"
+						class="py-1"
+						aria-label={t('Search results')}
+					>
 						{#each results as result, i (result.key)}
 							{@const active = i === activeIdx}
+							{@const localizedTitle =
+								locale.language === 'zh' ? settingTitles[result.key] : undefined}
 							<li role="option" aria-selected={active}>
 								<button
 									id="cp-result-{i}"
@@ -349,12 +356,16 @@
 								>
 									<span class="flex items-center justify-between gap-3">
 										<span class="truncate text-[0.875rem] font-medium text-[var(--sl-text-1)]">
-											{@html highlight(result.title, 'title', result.matches)}
+											{@html highlight(
+												localizedTitle ?? result.title,
+												localizedTitle ? 'localizedTitle' : 'title',
+												result.matches
+											)}
 										</span>
 										<span
 											class="shrink-0 rounded-md bg-[var(--sl-bg-input)] px-1.5 py-0.5 text-[0.6875rem] font-medium text-[var(--sl-text-3)] capitalize"
 										>
-											{result.panelLabel}
+											{t(result.panelLabel === 'models' ? 'Models' : result.panelLabel)}
 										</span>
 									</span>
 									{#if result.key !== result.title}
@@ -364,7 +375,11 @@
 									{/if}
 									{#if result.description}
 										<span class="line-clamp-2 text-[0.8125rem] text-[var(--sl-text-2)]">
-											{@html highlight(result.description, 'description', result.matches)}
+											{#if t(result.description) !== result.description}
+												{t(result.description)}
+											{:else}
+												{@html highlight(result.description, 'description', result.matches)}
+											{/if}
 										</span>
 									{/if}
 								</button>
@@ -377,7 +392,7 @@
 							class="flex items-center gap-2 text-[0.6875rem] font-semibold tracking-wider text-[var(--sl-text-3)] uppercase"
 						>
 							<Sparkles class="h-3 w-3" aria-hidden="true" />
-							Suggested
+							{t('Suggested')}
 						</div>
 						<div class="mt-2 flex flex-wrap gap-2">
 							{#each SUGGESTED_QUERIES as q}
@@ -385,7 +400,7 @@
 									class="rounded-full border border-[var(--sl-border)] bg-[var(--sl-bg-elevated)] px-3 py-1 text-[0.8125rem] text-[var(--sl-text-2)] transition-all duration-100 hover:border-[var(--sl-text-3)] hover:text-[var(--sl-text-1)] active:scale-[0.94] active:bg-[var(--sl-bg-subtle)]"
 									onclick={() => handleSuggested(q)}
 								>
-									{q}
+									{t(q)}
 								</button>
 							{/each}
 						</div>
@@ -397,13 +412,13 @@
 									class="flex items-center gap-2 text-[0.6875rem] font-semibold tracking-wider text-[var(--sl-text-3)] uppercase"
 								>
 									<Clock class="h-3 w-3" aria-hidden="true" />
-									Recent
+									{t('Recent')}
 								</div>
 								<button
 									class="text-[0.6875rem] text-[var(--sl-text-3)] transition-all duration-100 hover:text-[var(--sl-text-1)] active:scale-[0.94] active:opacity-80"
 									onclick={() => searchState.clearHistory()}
 								>
-									Clear
+									{t('Clear')}
 								</button>
 							</div>
 							<ul class="mt-2 flex flex-col">
@@ -442,7 +457,7 @@
 						>
 							<ArrowDown class="inline h-3 w-3" aria-hidden="true" />
 						</kbd>
-						navigate
+						{t('navigate')}
 					</span>
 					<span class="flex items-center gap-1">
 						<kbd
@@ -450,14 +465,14 @@
 						>
 							<CornerDownLeft class="inline h-3 w-3" aria-hidden="true" />
 						</kbd>
-						open
+						{t('open')}
 					</span>
 					<span class="flex items-center gap-1">
 						<kbd
 							class="rounded border border-[var(--sl-border)] bg-[var(--sl-bg-surface)] px-1.5 py-0.5 font-mono"
 							>esc</kbd
 						>
-						close
+						{t('close')}
 					</span>
 				</div>
 				{#if results.length > 0}

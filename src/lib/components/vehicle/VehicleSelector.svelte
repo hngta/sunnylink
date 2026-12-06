@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { onMount } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { deviceState } from '$lib/stores/device.svelte';
@@ -457,7 +458,7 @@
 							requestClear();
 						}}
 					>
-						Remove
+						{t('Remove')}
 					</button>
 				{/if}
 				<button
@@ -478,7 +479,7 @@
 				onclick={() => (detailsOpen = !detailsOpen)}
 			>
 				<ChevronDown size={14} class="transition-transform {detailsOpen ? '' : '-rotate-90'}" />
-				View details
+				{t('View details')}
 			</button>
 
 			{#if detailsOpen}
@@ -489,24 +490,24 @@
 					{#if carPlatformBundle}
 						<div class="space-y-2">
 							<div class="flex justify-between">
-								<span class="text-[var(--sl-text-3)]">Platform</span>
+								<span class="text-[var(--sl-text-3)]">{t('Platform')}</span>
 								<span class="font-mono text-[var(--sl-text-1)]">{carPlatformBundle.name}</span>
 							</div>
 							{#if carPlatformBundle.make}
 								<div class="flex justify-between">
-									<span class="text-[var(--sl-text-3)]">Make</span>
+									<span class="text-[var(--sl-text-3)]">{t('Make')}</span>
 									<span class="text-[var(--sl-text-1)]">{carPlatformBundle.make}</span>
 								</div>
 							{/if}
 							{#if carPlatformBundle.model}
 								<div class="flex justify-between">
-									<span class="text-[var(--sl-text-3)]">Model</span>
+									<span class="text-[var(--sl-text-3)]">{t('Model')}</span>
 									<span class="text-[var(--sl-text-1)]">{carPlatformBundle.model}</span>
 								</div>
 							{/if}
 							{#if carPlatformBundle.year}
 								<div class="flex justify-between">
-									<span class="text-[var(--sl-text-3)]">Year</span>
+									<span class="text-[var(--sl-text-3)]">{t('Year')}</span>
 									<span class="text-[var(--sl-text-1)]">
 										{Array.isArray(carPlatformBundle.year)
 											? carPlatformBundle.year.join(', ')
@@ -516,7 +517,7 @@
 							{/if}
 							{#if carPlatformBundle.package}
 								<div class="flex justify-between">
-									<span class="text-[var(--sl-text-3)]">Package</span>
+									<span class="text-[var(--sl-text-3)]">{t('Package')}</span>
 									<span class="text-[var(--sl-text-1)]">{carPlatformBundle.package}</span>
 								</div>
 							{/if}
@@ -524,12 +525,12 @@
 					{:else}
 						<div class="space-y-2">
 							<div class="flex justify-between">
-								<span class="text-[var(--sl-text-3)]">Fingerprint</span>
+								<span class="text-[var(--sl-text-3)]">{t('Fingerprint')}</span>
 								<span class="font-mono text-[var(--sl-text-1)]">{carFingerprint}</span>
 							</div>
 							{#if matchingCars.length > 0}
 								<div class="flex justify-between">
-									<span class="text-[var(--sl-text-3)]">Match</span>
+									<span class="text-[var(--sl-text-3)]">{t('Match')}</span>
 									<span class="text-[var(--sl-text-1)]"
 										>{matchingCars.map((c) => c.name).join(', ')}</span
 									>
@@ -544,7 +545,7 @@
 							onclick={() => (rawOpen = !rawOpen)}
 						>
 							<ChevronDown size={12} class="transition-transform {rawOpen ? '' : '-rotate-90'}" />
-							Raw configuration
+							{t('Raw configuration')}
 						</button>
 						{#if rawOpen}
 							<pre
@@ -566,7 +567,7 @@
 
 <ConfirmationModal
 	bind:open={confirmOpen}
-	title="Remove Manual Selection"
+	title={t('Remove Manual Selection')}
 	message="Are you sure you want to remove the manual vehicle selection? This will revert the device to automatic fingerprinting."
 	confirmText="Remove"
 	variant="danger"

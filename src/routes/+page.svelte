@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { logtoClient, authState } from '$lib/logto/auth.svelte';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
@@ -110,18 +111,18 @@
 					<a
 						href="#features"
 						class="text-sm font-medium text-slate-300 transition-colors hover:text-white"
-						>Features</a
+						>{t('Features')}</a
 					>
 					<a
 						href="#how-it-works"
 						class="text-sm font-medium text-slate-300 transition-colors hover:text-white"
-						>How it Works</a
+						>{t('How it Works')}</a
 					>
 					<a
 						href="https://community.sunnypilot.ai"
 						target="_blank"
 						class="text-sm font-medium text-slate-300 transition-colors hover:text-white"
-						>Community</a
+						>{t('Community')}</a
 					>
 				</div>
 
@@ -133,9 +134,9 @@
 					>
 						{#if authState.isSigningIn}
 							<Loader2 size={14} class="animate-spin" aria-hidden="true" />
-							<span>Signing in…</span>
+							<span>{t('Signing in…')}</span>
 						{:else}
-							{authState.isAuthenticated ? 'Home' : 'Sign In'}
+							{authState.isAuthenticated ? t('Home') : t('Sign In')}
 						{/if}
 					</button>
 				</div>
@@ -151,18 +152,18 @@
 						<a
 							href="#features"
 							class="block rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
-							onclick={() => (isMenuOpen = false)}>Features</a
+							onclick={() => (isMenuOpen = false)}>{t('Features')}</a
 						>
 						<a
 							href="#how-it-works"
 							class="block rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
-							onclick={() => (isMenuOpen = false)}>How it Works</a
+							onclick={() => (isMenuOpen = false)}>{t('How it Works')}</a
 						>
 						<a
 							href="https://community.sunnypilot.ai"
 							target="_blank"
 							class="block rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
-							onclick={() => (isMenuOpen = false)}>Community</a
+							onclick={() => (isMenuOpen = false)}>{t('Community')}</a
 						>
 						<div class="my-1 h-px bg-white/5"></div>
 						<button
@@ -172,9 +173,9 @@
 						>
 							{#if authState.isSigningIn}
 								<Loader2 size={14} class="animate-spin" aria-hidden="true" />
-								<span>Signing in…</span>
+								<span>{t('Signing in…')}</span>
 							{:else}
-								{authState.isAuthenticated ? 'Home' : 'Sign In'}
+								{authState.isAuthenticated ? t('Home') : t('Sign In')}
 							{/if}
 						</button>
 					</div>
@@ -198,7 +199,7 @@
 						<div
 							class="mb-6 inline-flex rounded-full border border-[#594AE2]/30 bg-[#594AE2]/10 px-3 py-1 text-sm text-[#7f71ff] ring-1 ring-white/10"
 						>
-							Now available for sunnypilot
+							{t('Now available for sunnypilot')}
 						</div>
 						<h1
 							class="mb-6 text-4xl font-bold tracking-tight text-white sm:text-6xl lg:leading-tight"
@@ -231,7 +232,7 @@
 								target="_blank"
 								class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-8 py-4 text-base font-semibold text-white transition-all hover:border-white/20 hover:bg-white/10"
 							>
-								Join the Community
+								{t('Join the Community')}
 							</a>
 						</div>
 					</div>
@@ -262,7 +263,7 @@
 			<div class="mx-auto max-w-7xl px-6 lg:px-8">
 				<div class="mx-auto mb-16 max-w-2xl text-center">
 					<h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-						Everything you need to manage your device
+						{t('Everything you need to manage your device')}
 					</h2>
 					<p class="mt-4 text-lg text-slate-400">
 						Essential tools for every user. Simplify device management, whether you're a daily
@@ -298,7 +299,7 @@
 						<div class="mb-6 inline-flex rounded-xl bg-blue-500/10 p-3 text-blue-500">
 							<Activity class="h-6 w-6" />
 						</div>
-						<h3 class="mb-3 text-xl font-semibold text-white">Real-time Control</h3>
+						<h3 class="mb-3 text-xl font-semibold text-white">{t('Real-time Control')}</h3>
 						<p class="leading-relaxed text-slate-400">
 							Toggle settings, check device power status, reboot remotely, and monitor health
 							metrics in real-time.
@@ -315,7 +316,7 @@
 						<div class="mb-6 inline-flex rounded-xl bg-emerald-500/10 p-3 text-emerald-500">
 							<Shield class="h-6 w-6" />
 						</div>
-						<h3 class="mb-3 text-xl font-semibold text-white">Secure & Private</h3>
+						<h3 class="mb-3 text-xl font-semibold text-white">{t('Secure & Private')}</h3>
 						<p class="leading-relaxed text-slate-400">
 							Built with security first. Your data stays private, encrypted, and yours. Zero
 							configuration required.
@@ -330,10 +331,10 @@
 			<div class="mx-auto max-w-7xl px-6 lg:px-8">
 				<div class="mb-16 md:text-center">
 					<h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-						Get started in minutes
+						{t('Get started in minutes')}
 					</h2>
 					<p class="mt-4 text-lg text-slate-400">
-						Three simple steps to take full control of your device.
+						{t('Three simple steps to take full control of your device.')}
 					</p>
 				</div>
 
@@ -359,9 +360,9 @@
 								<StepIcon class="h-10 w-10 {step.color}" />
 							</div>
 							<h3 class="text-xl font-semibold text-white transition-colors {step.hoverText}">
-								{step.title}
+								{t(step.title)}
 							</h3>
-							<p class="mt-2 text-slate-400">{step.description}</p>
+							<p class="mt-2 text-slate-400">{t(step.description)}</p>
 						</svelte:element>
 					{/each}
 				</div>
@@ -383,12 +384,12 @@
 						<a
 							href="https://www.sunnypilot.ai/terms"
 							target="_blank"
-							class="transition-colors hover:text-white">Terms of Service</a
+							class="transition-colors hover:text-white">{t('Terms of Service')}</a
 						>
 						<a
 							href="https://www.sunnypilot.ai/privacy"
 							target="_blank"
-							class="transition-colors hover:text-white">Privacy Policy</a
+							class="transition-colors hover:text-white">{t('Privacy Policy')}</a
 						>
 						<a
 							href="https://github.com/sunnypilot/sunnylink-frontend"

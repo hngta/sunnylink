@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import { X, ArrowLeft } from 'lucide-svelte';
@@ -148,7 +149,7 @@
 			in:fade={{ duration: 400, easing: cubicOut }}
 			out:fade={{ duration: 250 }}
 			onclick={close}
-			aria-label="Close modal"
+			aria-label={t('Close modal')}
 		></button>
 
 		<div
@@ -167,17 +168,17 @@
 							<button
 								class="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sl-text-2)] hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)]"
 								onclick={back}
-								title="Back"
+								title={t('Back')}
 							>
 								<ArrowLeft size={20} />
 							</button>
 						{/if}
-						<h3 class="text-lg font-semibold text-[var(--sl-text-1)]">Pair New Device</h3>
+						<h3 class="text-lg font-semibold text-[var(--sl-text-1)]">{t('Pair New Device')}</h3>
 					</div>
 					<button
 						class="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sl-text-2)] hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)]"
 						onclick={close}
-						aria-label="Close"
+						aria-label={t('Close')}
 					>
 						<X size={20} />
 					</button>
@@ -194,7 +195,7 @@
 						{#if step === 1}
 							<div class="space-y-4">
 								<p class="text-sm text-[var(--sl-text-2)]">
-									Select your comma device model to see pairing instructions.
+									{t('Select your comma device model to see pairing instructions.')}
 								</p>
 
 								<div class="grid gap-4 sm:grid-cols-2">
@@ -262,7 +263,7 @@
 											{:else}
 												<strong class="text-[var(--sl-text-1)]">Not Paired</strong>
 											{/if}
-											(or <strong class="text-[var(--sl-text-1)]">Paired</strong>
+											(or <strong class="text-[var(--sl-text-1)]">{t('Paired')}</strong>
 											if adding another user).
 										</li>
 										<li>

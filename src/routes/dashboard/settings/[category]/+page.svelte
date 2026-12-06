@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { page } from '$app/state';
 	import { goto, beforeNavigate } from '$app/navigation';
 	import { deviceState } from '$lib/stores/device.svelte';
@@ -664,9 +665,9 @@
 						/>
 					</svg>
 				</div>
-				<h3 class="text-xl font-semibold text-[var(--sl-text-1)]">No Device Selected</h3>
+				<h3 class="text-xl font-semibold text-[var(--sl-text-1)]">{t('No Device Selected')}</h3>
 				<p class="mt-2 max-w-md text-[var(--sl-text-2)]">
-					Pick a device from My Devices to configure its settings.
+					{t('Pick a device from My Devices to configure its settings.')}
 				</p>
 				<div class="mt-6">
 					{#if devs.length > 0}
@@ -674,7 +675,7 @@
 							href="/dashboard/devices"
 							class="inline-flex items-center gap-2 rounded-lg border border-[var(--sl-border)] bg-[var(--sl-bg-surface)] px-4 py-2 text-sm font-medium text-[var(--sl-text-1)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] active:bg-[var(--sl-bg-subtle)]"
 						>
-							Go to My Devices
+							{t('Go to My Devices')}
 						</a>
 					{/if}
 				</div>
@@ -695,7 +696,9 @@
 				class="flex flex-col items-center justify-center gap-3 rounded-xl border border-[var(--sl-border)] bg-[var(--sl-bg-surface)] px-4 py-12 text-center"
 			>
 				<span class="loading loading-md loading-spinner text-primary"></span>
-				<p class="text-[0.8125rem] font-[450] text-[var(--sl-text-3)]">Connecting to device...</p>
+				<p class="text-[0.8125rem] font-[450] text-[var(--sl-text-3)]">
+					{t('Connecting to device...')}
+				</p>
 			</div>
 		</div>
 	{:else if useSchema && schemaPanel}
@@ -758,7 +761,7 @@
 		{/if}
 	{:else if categorySettings.length === 0}
 		<div class="alert border-none bg-[var(--sl-bg-elevated)] text-[var(--sl-text-2)]">
-			<span>No settings found for this category.</span>
+			<span>{t('No settings found for this category.')}</span>
 		</div>
 	{:else}
 		<!-- ═══ Legacy rendering (no schema available) — unified style ═══ -->

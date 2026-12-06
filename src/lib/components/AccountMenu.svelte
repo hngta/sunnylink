@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import { afterNavigate } from '$app/navigation';
@@ -179,7 +180,7 @@
 					}}
 				>
 					<Settings size={15} class="shrink-0" />
-					<span>Preferences</span>
+					<span>{t('Preferences')}</span>
 				</a>
 				<a
 					href="https://community.sunnypilot.ai/c/bug-reports/8"
@@ -190,7 +191,7 @@
 					onclick={() => (open = false)}
 				>
 					<LifeBuoy size={15} class="shrink-0" />
-					<span>Support</span>
+					<span>{t('Support')}</span>
 				</a>
 			</div>
 
@@ -203,7 +204,7 @@
 				onclick={handleLogout}
 			>
 				<LogOut size={15} class="shrink-0" />
-				<span>Log out</span>
+				<span>{t('Log out')}</span>
 			</button>
 		</div>
 	{/if}

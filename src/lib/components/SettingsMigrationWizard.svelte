@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { portal } from '$lib/utils/portal';
 	import { cubicOut } from 'svelte/easing';
@@ -473,7 +474,7 @@
 			in:fade={{ duration: 400, easing: cubicOut }}
 			out:fade={{ duration: 250 }}
 			onclick={close}
-			aria-label="Close modal"
+			aria-label={t('Close modal')}
 		></button>
 
 		<div
@@ -501,7 +502,7 @@
 							<button
 								class="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)] active:scale-[0.88] active:bg-[var(--sl-bg-elevated)]"
 								onclick={minimize}
-								title="Minimize"
+								title={t('Minimize')}
 							>
 								<Minimize2 size={20} />
 							</button>
@@ -509,7 +510,7 @@
 						<button
 							class="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)] active:scale-[0.88] active:bg-[var(--sl-bg-elevated)]"
 							onclick={close}
-							aria-label="Close"
+							aria-label={t('Close')}
 						>
 							<X size={20} />
 						</button>
@@ -533,12 +534,12 @@
 									<Info class="mt-1 shrink-0 text-primary" size={24} />
 									<div class="space-y-2 text-sm text-[var(--sl-text-2)]">
 										<p>
-											<strong class="text-[var(--sl-text-1)]">How it works:</strong> This wizard helps
-											you transfer settings from one device to another.
+											<strong class="text-[var(--sl-text-1)]">{t('How it works:')}</strong> This wizard
+											helps you transfer settings from one device to another.
 										</p>
 										<p>
-											<strong class="text-[var(--sl-text-1)]">Requirements:</strong> The source
-											device must be
+											<strong class="text-[var(--sl-text-1)]">{t('Requirements:')}</strong> The
+											source device must be
 											<strong class="font-semibold text-[var(--sl-text-1)]">online</strong> to fetch
 											its configuration.
 										</p>
@@ -561,9 +562,11 @@
 											<Play size={24} />
 										</div>
 										<div>
-											<h4 class="font-medium text-[var(--sl-text-1)]">Start New Migration</h4>
+											<h4 class="font-medium text-[var(--sl-text-1)]">
+												{t('Start New Migration')}
+											</h4>
 											<p class="mt-1 text-xs text-[var(--sl-text-2)]">
-												Copy settings from an online device.
+												{t('Copy settings from an online device.')}
 											</p>
 										</div>
 									</button>
@@ -581,9 +584,9 @@
 											<RotateCcw size={24} />
 										</div>
 										<div>
-											<h4 class="font-medium text-[var(--sl-text-1)]">Resume Migration</h4>
+											<h4 class="font-medium text-[var(--sl-text-1)]">{t('Resume Migration')}</h4>
 											<p class="mt-1 text-xs text-[var(--sl-text-2)]">
-												Restore settings from a backup file.
+												{t('Restore settings from a backup file.')}
 											</p>
 										</div>
 									</button>
@@ -595,11 +598,11 @@
 								<div class="flex flex-col space-y-4">
 									<div class="text-center">
 										<h4 class="text-lg font-medium text-[var(--sl-text-1)]">
-											Select Source Device
+											{t('Select Source Device')}
 										</h4>
 										<div class="mt-1 flex items-center justify-center gap-2">
 											<p class="text-[var(--sl-text-2)]">
-												Choose an online device to copy settings from.
+												{t('Choose an online device to copy settings from.')}
 											</p>
 											<button
 												class="flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-xs text-primary transition-all duration-100 hover:bg-primary/10 active:scale-[0.94] active:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
@@ -623,7 +626,7 @@
 										<div
 											class="rounded-lg bg-[var(--sl-bg-surface)] p-4 text-center text-[var(--sl-text-2)]"
 										>
-											No online devices found to copy from.
+											{t('No online devices found to copy from.')}
 										</div>
 									{:else}
 										<div class="grid max-h-60 gap-3 overflow-y-auto">
@@ -656,7 +659,8 @@
 													<span
 														class="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 dark:text-emerald-600"
 													>
-														<Wifi size={12} /> Online
+														<Wifi size={12} />
+														{t('Online')}
 													</span>
 												</button>
 											{/each}
@@ -682,7 +686,7 @@
 														onclick={cancelFetch}
 													>
 														<Square size={16} class="fill-current" />
-														Stop
+														{t('Stop')}
 													</button>
 												</div>
 											</div>
@@ -692,7 +696,8 @@
 												disabled={!ms.sourceDeviceId || ms.isFetching}
 												onclick={handleSourceSelection}
 											>
-												Start Migration <Play size={18} class="ml-2" />
+												{t('Start Migration')}
+												<Play size={18} class="ml-2" />
 											</button>
 										{/if}
 									{/if}
@@ -705,17 +710,17 @@
 									</div>
 									<div class="text-center">
 										<h4 class="text-lg font-medium text-[var(--sl-text-1)]">
-											Upload Settings Backup
+											{t('Upload Settings Backup')}
 										</h4>
 										<p class="mt-1 text-[var(--sl-text-2)]">
-											Select a .json file containing the settings backup.
+											{t('Select a .json file containing the settings backup.')}
 										</p>
 									</div>
 
 									<label
 										class="btn relative transition-all duration-100 btn-primary active:scale-[0.97] active:bg-primary/80"
 									>
-										Choose File
+										{t('Choose File')}
 										<input
 											type="file"
 											accept=".json"
@@ -739,7 +744,7 @@
 									class="btn text-[var(--sl-text-2)] btn-ghost transition-all duration-100 hover:text-[var(--sl-text-1)] active:scale-[0.97] active:bg-[var(--sl-bg-subtle)]"
 									onclick={() => goToStep(1)}
 								>
-									Back
+									{t('Back')}
 								</button>
 							</div>
 						{:else if ms.step === 3}
@@ -747,7 +752,9 @@
 								<!-- Start New: Target/Download -->
 								<div class="space-y-6">
 									<div class="text-center">
-										<h4 class="text-lg font-medium text-[var(--sl-text-1)]">Settings Fetched</h4>
+										<h4 class="text-lg font-medium text-[var(--sl-text-1)]">
+											{t('Settings Fetched')}
+										</h4>
 										{#if ms.error}
 											<div
 												class="mx-auto mt-2 flex items-start gap-3 rounded-lg bg-yellow-500/10 p-3 text-left text-sm text-yellow-700 dark:text-yellow-200"
@@ -771,14 +778,16 @@
 										class="rounded-xl border border-[var(--sl-border)] bg-[var(--sl-bg-elevated)]/30 p-4"
 									>
 										<div class="mb-4 flex items-center justify-between">
-											<h5 class="font-medium text-[var(--sl-text-1)]">Select Target Device</h5>
+											<h5 class="font-medium text-[var(--sl-text-1)]">
+												{t('Select Target Device')}
+											</h5>
 										</div>
 
 										{#if targetDevices.length === 0}
 											<div
 												class="rounded-lg bg-[var(--sl-bg-surface)] p-4 text-center text-[var(--sl-text-2)]"
 											>
-												No online devices found.
+												{t('No online devices found.')}
 											</div>
 										{:else}
 											<div class="grid max-h-48 gap-3 overflow-y-auto">
@@ -808,7 +817,8 @@
 														<span
 															class="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 dark:text-emerald-600"
 														>
-															<Wifi size={12} /> Online
+															<Wifi size={12} />
+															{t('Online')}
 														</span>
 													</button>
 												{/each}
@@ -822,14 +832,15 @@
 											onclick={handleDownloadFetchedBackup}
 										>
 											<Download size={18} class="mr-2" />
-											Download & Finish Later
+											{t('Download & Finish Later')}
 										</button>
 										<button
 											class="btn transition-all duration-100 btn-primary active:scale-[0.97] active:bg-primary/80 disabled:active:scale-100"
 											disabled={!ms.targetDeviceId}
 											onclick={handleTargetSelection}
 										>
-											Next <ArrowRight size={18} class="ml-2" />
+											{t('Next')}
+											<ArrowRight size={18} class="ml-2" />
 										</button>
 									</div>
 								</div>
@@ -838,18 +849,18 @@
 								<div class="flex flex-col space-y-4">
 									<div class="text-center">
 										<h4 class="text-lg font-medium text-[var(--sl-text-1)]">
-											Select Target Device
+											{t('Select Target Device')}
 										</h4>
 										<div class="mt-1 flex items-center justify-center gap-2">
 											<p class="text-[var(--sl-text-2)]">
-												Choose an online device to apply settings to.
+												{t('Choose an online device to apply settings to.')}
 											</p>
 											<button
 												class="flex items-center gap-1 rounded px-2 py-0.5 text-xs text-primary transition-all duration-100 hover:bg-primary/10 active:scale-[0.94] active:bg-primary/20"
 												onclick={handleRecheckStatus}
 											>
 												<RefreshCw size={12} />
-												Recheck Status
+												{t('Recheck Status')}
 											</button>
 										</div>
 									</div>
@@ -858,7 +869,7 @@
 										<div
 											class="rounded-lg bg-[var(--sl-bg-surface)] p-4 text-center text-[var(--sl-text-2)]"
 										>
-											No online devices found.
+											{t('No online devices found.')}
 										</div>
 									{:else}
 										<div class="grid max-h-60 gap-3 overflow-y-auto">
@@ -883,7 +894,8 @@
 													<span
 														class="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 dark:text-emerald-600"
 													>
-														<Wifi size={12} /> Online
+														<Wifi size={12} />
+														{t('Online')}
 													</span>
 												</button>
 											{/each}
@@ -894,7 +906,8 @@
 											disabled={!ms.targetDeviceId}
 											onclick={handleTargetSelection}
 										>
-											Next <ArrowRight size={18} class="ml-2" />
+											{t('Next')}
+											<ArrowRight size={18} class="ml-2" />
 										</button>
 									{/if}
 								</div>
@@ -905,7 +918,7 @@
 									class="btn text-[var(--sl-text-2)] btn-ghost transition-all duration-100 hover:text-[var(--sl-text-1)] active:scale-[0.97] active:bg-[var(--sl-bg-subtle)]"
 									onclick={() => goToStep(2)}
 								>
-									Back
+									{t('Back')}
 								</button>
 							</div>
 						{:else if ms.step === 4}
@@ -917,7 +930,7 @@
 									<!-- Source -->
 									<div class="flex flex-1 flex-col items-center overflow-hidden text-center">
 										<span class="text-xs font-bold tracking-wider text-[var(--sl-text-3)] uppercase"
-											>Source</span
+											>{t('Source')}</span
 										>
 										<div
 											class="mt-1 w-full truncate font-medium text-[var(--sl-text-1)]"
@@ -945,7 +958,7 @@
 									<!-- Target -->
 									<div class="flex flex-1 flex-col items-center overflow-hidden text-center">
 										<span class="text-xs font-bold tracking-wider text-[var(--sl-text-3)] uppercase"
-											>Target</span
+											>{t('Target')}</span
 										>
 										<div
 											class="mt-1 w-full truncate font-medium text-[var(--sl-text-1)]"
@@ -967,7 +980,7 @@
 								</div>
 
 								<div class="flex items-center justify-between">
-									<h4 class="font-medium text-[var(--sl-text-1)]">Review Changes</h4>
+									<h4 class="font-medium text-[var(--sl-text-1)]">{t('Review Changes')}</h4>
 								</div>
 
 								{#if ms.isComparing}
@@ -976,7 +989,7 @@
 									>
 										<Loader2 size={32} class="mb-4 animate-spin text-primary" />
 										<h5 class="text-lg font-medium text-[var(--sl-text-1)]">
-											Comparing Settings...
+											{t('Comparing Settings...')}
 										</h5>
 										<p class="mt-2 text-[var(--sl-text-2)]">{ms.status}</p>
 									</div>
@@ -989,10 +1002,10 @@
 									>
 										<Check size={32} class="mx-auto mb-4 text-emerald-600 dark:text-emerald-400" />
 										<h5 class="text-lg font-medium text-[var(--sl-text-1)]">
-											No Differences Found
+											{t('No Differences Found')}
 										</h5>
 										<p class="mt-2 text-[var(--sl-text-2)]">
-											The target device already has all the settings from the backup.
+											{t('The target device already has all the settings from the backup.')}
 										</p>
 									</div>
 								{:else}
@@ -1005,9 +1018,9 @@
 												class="bg-[var(--sl-bg-elevated)] text-xs font-bold text-[var(--sl-text-2)] uppercase"
 											>
 												<tr>
-													<th class="w-[40%] p-3">Setting</th>
-													<th class="w-[30%] p-3">Current Value</th>
-													<th class="w-[30%] p-3">New Value</th>
+													<th class="w-[40%] p-3">{t('Setting')}</th>
+													<th class="w-[30%] p-3">{t('Current Value')}</th>
+													<th class="w-[30%] p-3">{t('New Value')}</th>
 												</tr>
 											</thead>
 											<tbody class="divide-y divide-[var(--sl-border)]">
@@ -1074,14 +1087,14 @@
 										class="btn text-[var(--sl-text-2)] btn-ghost hover:text-[var(--sl-text-1)]"
 										onclick={() => goToStep(3)}
 									>
-										Back
+										{t('Back')}
 									</button>
 									<button
 										class="btn transition-all duration-100 btn-primary active:scale-[0.97] active:bg-primary/80 disabled:active:scale-100"
 										disabled={ms.comparison.length === 0}
 										onclick={applyChanges}
 									>
-										Apply Changes
+										{t('Apply Changes')}
 									</button>
 								</div>
 							</div>

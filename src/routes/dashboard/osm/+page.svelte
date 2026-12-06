@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { onMount, untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { Map as MapIcon, Download, AlertCircle, Loader2, RefreshCw } from 'lucide-svelte';
@@ -473,7 +474,7 @@
 </script>
 
 <SettingsPageShell
-	title="Maps"
+	title={t('Maps')}
 	description="Manage offline OpenStreetMap data on your device"
 	syncStatus={!loadingOsmParams ? sync.status : undefined}
 	loading={loadingOsmParams}
@@ -503,7 +504,7 @@
 			class="rounded-xl border border-[var(--sl-border)] bg-[var(--sl-bg-surface)] px-4 py-12 text-center"
 		>
 			<p class="text-[0.8125rem] font-[450] text-[var(--sl-text-3)]">
-				Select a device to manage maps
+				{t('Select a device to manage maps')}
 			</p>
 		</div>
 	{:else if isOffline}
@@ -519,7 +520,7 @@
 					Device Offline{selectedDevice?.alias ? `: ${selectedDevice.alias}` : ''}
 				</p>
 				<p class="mt-1 text-[0.75rem] font-[450] text-[var(--sl-text-3)]">
-					Your device needs to be online to manage maps.
+					{t('Your device needs to be online to manage maps.')}
 				</p>
 				<div class="mt-4 flex flex-col items-center gap-3">
 					<button
@@ -531,14 +532,14 @@
 							}
 						}}
 					>
-						Retry Connection
+						{t('Retry Connection')}
 					</button>
 					{#if devices && devices.length > 1}
 						<a
 							href="/dashboard/devices"
 							class="text-[0.8125rem] text-[var(--sl-text-2)] underline decoration-[var(--sl-text-3)]/30 underline-offset-2 hover:text-[var(--sl-text-1)]"
 						>
-							Switch to another device
+							{t('Switch to another device')}
 						</a>
 					{/if}
 				</div>
@@ -548,9 +549,9 @@
 		<div>
 			<!-- ── Current Map Section ──────────────────────────────── -->
 			<div class="px-4">
-				<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">Current Map</p>
+				<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">{t('Current Map')}</p>
 				<p class="mt-2 text-[0.8125rem] font-[450] text-[var(--sl-text-2)]">
-					Offline map data downloaded on device
+					{t('Offline map data downloaded on device')}
 				</p>
 			</div>
 
@@ -561,14 +562,14 @@
 					<div class="flex items-center gap-2.5 px-4 py-3.5">
 						<span class="loading loading-xs loading-spinner text-[var(--sl-text-3)]"></span>
 						<span class="text-[0.8125rem] font-[450] text-[var(--sl-text-2)]"
-							>Loading map details...</span
+							>{t('Loading map details...')}</span
 						>
 					</div>
 				{:else if isCheckingStatus && !hasMap}
 					<div class="flex items-center gap-2.5 px-4 py-3.5">
 						<span class="loading loading-xs loading-spinner text-[var(--sl-text-3)]"></span>
 						<span class="text-[0.8125rem] font-[450] text-[var(--sl-text-2)]"
-							>Checking device status...</span
+							>{t('Checking device status...')}</span
 						>
 					</div>
 				{:else if hasMap || isDownloading}
@@ -577,7 +578,7 @@
 							<div>
 								{#if isDownloading && !currentCountryTitle}
 									<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
-										Downloading map...
+										{t('Downloading map...')}
 									</p>
 								{:else}
 									<p class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
@@ -605,7 +606,7 @@
 										class="text-[0.75rem] font-[450] text-[var(--sl-text-2)] transition-colors hover:text-[var(--sl-text-1)]"
 										onclick={handleCheckForUpdates}
 									>
-										Check for Updates
+										{t('Check for Updates')}
 									</button>
 								{/if}
 							</div>
@@ -614,7 +615,7 @@
 				{:else}
 					<div class="px-4 py-8 text-center">
 						<p class="text-[0.8125rem] font-[450] text-[var(--sl-text-3)]">
-							No offline map downloaded on this device
+							{t('No offline map downloaded on this device')}
 						</p>
 					</div>
 				{/if}
@@ -625,7 +626,7 @@
 							onclick={() => (clearCacheModalOpen = true)}
 							disabled={clearingCache}
 						>
-							Delete Offline Maps
+							{t('Delete Offline Maps')}
 						</button>
 					</div>
 				{/if}
@@ -633,9 +634,9 @@
 
 			<!-- ── Download Section: 48px from previous card ──────── -->
 			<div class="mt-12 px-4">
-				<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">Download Map</p>
+				<p class="text-[0.9375rem] font-medium text-[var(--sl-text-1)]">{t('Download Map')}</p>
 				<p class="mt-2 text-[0.8125rem] font-[450] text-[var(--sl-text-2)]">
-					Select a region to download for offline use
+					{t('Select a region to download for offline use')}
 				</p>
 			</div>
 
@@ -643,7 +644,7 @@
 				<div class="space-y-4 px-4 py-4">
 					<ComboBox
 						label="Country"
-						placeholder="Select a country"
+						placeholder={t('Select a country')}
 						options={countries.map((c) => ({ value: c.ref, label: c.display_name }))}
 						bind:value={selectedCountry}
 						disabled={isDownloading || loadingRegions}
@@ -652,7 +653,7 @@
 					{#if selectedCountry === 'US'}
 						<ComboBox
 							label="State"
-							placeholder="Select a state"
+							placeholder={t('Select a state')}
 							options={states.map((s) => ({ value: s.ref, label: s.display_name }))}
 							bind:value={selectedState}
 							disabled={isDownloading || loadingRegions}
@@ -661,7 +662,7 @@
 
 					{#if selectedCountry === 'US' && !selectedState}
 						<p class="text-[0.75rem] font-[450] text-[var(--sl-text-3)]">
-							State selection is required for US maps
+							{t('State selection is required for US maps')}
 						</p>
 					{/if}
 				</div>
@@ -669,7 +670,7 @@
 				<div class="border-t border-[var(--sl-border-muted)] px-4 py-3">
 					<div class="flex items-center justify-between">
 						<p class="text-[0.75rem] font-[450] text-[var(--sl-text-3)]">
-							Map downloads can be large (up to several GB)
+							{t('Map downloads can be large (up to several GB)')}
 						</p>
 						<button
 							class="btn btn-sm btn-primary"
@@ -695,7 +696,7 @@
 
 <ConfirmationModal
 	bind:open={clearCacheModalOpen}
-	title="Delete Offline Maps"
+	title={t('Delete Offline Maps')}
 	message="Are you sure you want to delete all offline maps on this device? This will clear the downloaded map data."
 	confirmText="Delete Offline Maps"
 	variant="danger"

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { tick } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
@@ -158,21 +159,23 @@
 	<div
 		use:portal
 		role="dialog"
-		aria-label="Notifications"
+		aria-label={t('Notifications')}
 		class="fixed z-[81] w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-xl border border-[var(--sl-border)] bg-[var(--sl-bg-surface)] shadow-xl"
 		style="top: {panelPos.top}px; left: {panelPos.left}px;"
 		transition:fly={{ y: -4, duration: 150, easing: cubicOut, opacity: 0 }}
 	>
 		<header class="flex items-center gap-2 border-b border-[var(--sl-border-muted)] px-4 py-3">
 			<Sparkles size={14} class="text-primary" aria-hidden="true" />
-			<span class="text-[0.8125rem] font-semibold text-[var(--sl-text-1)]">What's new</span>
+			<span class="text-[0.8125rem] font-semibold text-[var(--sl-text-1)]">{t("What's new")}</span>
 		</header>
 
 		{#if unread.length === 0}
 			<div class="px-4 py-10 text-center">
-				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-2)]">You're all caught up</p>
+				<p class="text-[0.8125rem] font-medium text-[var(--sl-text-2)]">
+					{t("You're all caught up")}
+				</p>
 				<p class="mt-1 text-[0.75rem] text-[var(--sl-text-3)]">
-					We'll ping you when the team posts a new update.
+					{t("We'll ping you when the team posts a new update.")}
 				</p>
 			</div>
 		{:else}
@@ -208,7 +211,7 @@
 				onclick={goToAll}
 				class="flex w-full items-center justify-center px-4 py-2.5 text-[0.75rem] font-medium text-[var(--sl-text-2)] transition-colors hover:bg-[var(--sl-bg-elevated)]/60 hover:text-[var(--sl-text-1)] focus-visible:bg-[var(--sl-bg-elevated)]/60 focus-visible:outline-none"
 			>
-				See all announcements
+				{t('See all announcements')}
 			</button>
 		</footer>
 	</div>

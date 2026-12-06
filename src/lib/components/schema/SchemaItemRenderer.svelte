@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { settingOptionLabel, settingTitle, t } from '$lib/i18n/i18n.svelte';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import { schemaState } from '$lib/stores/schema.svelte';
 	import {
@@ -137,7 +138,7 @@
 
 	// Dynamic title suffix based on a param value
 	let displayTitle = $derived.by(() => {
-		const base = item.title || item.key;
+		const base = settingTitle(item.key, item.title || item.key);
 		const suffix = item.title_param_suffix;
 		if (!suffix) return base;
 		const paramVal = deviceState.deviceValues[deviceId]?.[suffix.param];
@@ -338,13 +339,19 @@
 
 	type SegmentMode = 'normal' | 'compact' | 'dropdown';
 
+	let localizedOptions = $derived(
+		item.options?.map((option) => ({
+			...option,
+			label: settingOptionLabel(item.key, option.label)
+		}))
+	);
+
 	let segmentMode: SegmentMode = $derived.by(() => {
-		if (item.widget !== 'multiple_button' || !item.options || item.options.length === 0)
-			return 'normal';
+		if (item.widget !== 'multiple_button' || !localizedOptions?.length) return 'normal';
 		const containerPx = isMobile ? MOBILE_CONTAINER_PX : DESKTOP_CONTAINER_PX;
 		if (
 			!wouldTruncate(
-				item.options,
+				localizedOptions,
 				containerPx,
 				'500 14px system-ui, -apple-system, sans-serif',
 				NORMAL_PAD_PX
@@ -353,7 +360,7 @@
 			return 'normal';
 		if (
 			!wouldTruncate(
-				item.options,
+				localizedOptions,
 				containerPx,
 				'500 13px system-ui, -apple-system, sans-serif',
 				COMPACT_PAD_PX
@@ -427,7 +434,7 @@
 			<button
 				type="button"
 				class="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--sl-text-3)] transition-colors hover:bg-[var(--sl-bg-subtle)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-[var(--sl-text-2)] active:scale-[0.94]"
-				aria-label="More details about {displayTitle}"
+				aria-label={t('More details about {name}', { name: displayTitle })}
 				onclick={(e) => {
 					e.stopPropagation();
 					detailsOpen = true;
@@ -443,17 +450,17 @@
 		<div class="flex w-full items-center justify-between px-4 py-4">
 			<div class="mr-4 min-w-0 flex-1">
 				<span class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
-					Always Offroad Mode
+					{t('Always Offroad Mode')}
 				</span>
 				{#if isOn}
 					<p
 						class="mt-0.5 text-[0.75rem] leading-snug font-[450] text-amber-700 dark:text-amber-400"
 					>
-						Vehicle engagement is disabled
+						{t('Vehicle engagement is disabled')}
 					</p>
 				{:else if item.description}
 					<p class="mt-0.5 text-[0.75rem] leading-snug font-[450] text-[var(--sl-text-3)]">
-						{@html sanitizeDescription(item.description)}
+						{@html sanitizeDescription(t(item.description))}
 					</p>
 				{/if}
 			</div>
@@ -468,7 +475,7 @@
 						disabled={!enabled}
 						onclick={() => handleChange(false)}
 					>
-						Exit Offroad
+						{t('Exit Offroad')}
 					</button>
 				{:else}
 					<button
@@ -477,7 +484,7 @@
 						title={ruleContext.engaged ? 'Disengage sunnypilot first' : undefined}
 						onclick={() => (offroadConfirmOpen = true)}
 					>
-						Enable
+						{t('Enable')}
 					</button>
 				{/if}
 			</div>
@@ -513,18 +520,18 @@
 						>
 							<span
 								class="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold text-red-700 dark:text-red-400"
-								>Blocked</span
+								>{t('Blocked')}</span
 							>
 						</Tooltip>
 						<button
 							class="rounded-full bg-[var(--sl-bg-subtle)] px-1.5 py-0.5 text-[0.625rem] leading-none font-medium text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] active:scale-[0.92] active:bg-[var(--sl-bg-elevated)]"
-							onclick={handleRevert}>Revert</button
+							onclick={handleRevert}>{t('Revert')}</button
 						>
 					{:else if isQueued || pushState === 'pending'}
 						<Tooltip text="Changes queued — will sync to device when pushed.">
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Pending</span
+								>{t('Pending')}</span
 							>
 						</Tooltip>
 					{:else if isPushing}
@@ -549,7 +556,7 @@
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
-								>Changed on device</span
+								>{t('Changed on device')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -557,7 +564,7 @@
 						<Tooltip text={advancedTooltip}>
 							<span
 								class="bright-badge rounded-md bg-primary/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-primary uppercase"
-								>Advanced</span
+								>{t('Advanced')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -565,7 +572,7 @@
 						<Tooltip text="Requires Always Offroad or the car powered off.">
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Offroad</span
+								>{t('Offroad')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -573,31 +580,33 @@
 						<Tooltip text="This setting can only be changed on the device.">
 							<span
 								class="bright-badge rounded-md bg-blue-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-blue-700 uppercase dark:text-blue-400"
-								>Device only</span
+								>{t('Device only')}</span
 							>
 						</Tooltip>
 					{:else if disabledReasons.length > 0}
 						<Tooltip text={disabledReasons.join('. ')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Unavailable</span
+								>{t('Unavailable')}</span
 							>
 						</Tooltip>
 					{/if}
 					{#if item.needs_onroad_cycle && enabled && !isDeviceOnly}
 						<Tooltip
-							text="Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							text={t(
+								"Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-orange-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-400"
-								>Reboot to apply</span
+								>{t('Reboot to apply')}</span
 							>
 						</Tooltip>
 					{/if}
 				</div>
 				{#if item.description}
 					<p class="mt-0.5 text-[0.75rem] leading-snug font-[450] text-[var(--sl-text-3)]">
-						{@html sanitizeDescription(item.description)}
+						{@html sanitizeDescription(t(item.description))}
 					</p>
 				{/if}
 			</div>
@@ -633,7 +642,7 @@
 				{/if}
 			</div>
 		</div>
-	{:else if item.widget === 'option' && item.options && !(item.min !== undefined && item.max !== undefined)}
+	{:else if item.widget === 'option' && localizedOptions && !(item.min !== undefined && item.max !== undefined)}
 		<!-- ── Dropdown Row (Linear-style inline select) ────────────────── -->
 		<div class="flex items-center justify-between gap-4 px-4 py-3.5">
 			<div class="min-w-0 flex-1">
@@ -646,18 +655,18 @@
 						>
 							<span
 								class="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold text-red-700 dark:text-red-400"
-								>Blocked</span
+								>{t('Blocked')}</span
 							>
 						</Tooltip>
 						<button
 							class="rounded-full bg-[var(--sl-bg-subtle)] px-1.5 py-0.5 text-[0.625rem] leading-none font-medium text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] active:scale-[0.92] active:bg-[var(--sl-bg-elevated)]"
-							onclick={handleRevert}>Revert</button
+							onclick={handleRevert}>{t('Revert')}</button
 						>
 					{:else if isQueued || pushState === 'pending'}
 						<Tooltip text="Changes queued — will sync to device when pushed.">
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Pending</span
+								>{t('Pending')}</span
 							>
 						</Tooltip>
 					{:else if isPushing}
@@ -681,7 +690,7 @@
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
-								>Changed on device</span
+								>{t('Changed on device')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -689,7 +698,7 @@
 						<Tooltip text={advancedTooltip}>
 							<span
 								class="bright-badge rounded-md bg-primary/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-primary uppercase"
-								>Advanced</span
+								>{t('Advanced')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -697,7 +706,7 @@
 						<Tooltip text="Requires Always Offroad or the car powered off.">
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Offroad</span
+								>{t('Offroad')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -705,31 +714,33 @@
 						<Tooltip text="This setting can only be changed on the device.">
 							<span
 								class="bright-badge rounded-md bg-blue-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-blue-700 uppercase dark:text-blue-400"
-								>Device only</span
+								>{t('Device only')}</span
 							>
 						</Tooltip>
 					{:else if disabledReasons.length > 0}
 						<Tooltip text={disabledReasons.join('. ')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Unavailable</span
+								>{t('Unavailable')}</span
 							>
 						</Tooltip>
 					{/if}
 					{#if item.needs_onroad_cycle && enabled && !isDeviceOnly}
 						<Tooltip
-							text="Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							text={t(
+								"Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-orange-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-400"
-								>Reboot to apply</span
+								>{t('Reboot to apply')}</span
 							>
 						</Tooltip>
 					{/if}
 				</div>
 				{#if item.description}
 					<p class="mt-0.5 text-[0.75rem] leading-snug font-[450] text-[var(--sl-text-3)]">
-						{@html sanitizeDescription(item.description)}
+						{@html sanitizeDescription(t(item.description))}
 					</p>
 				{/if}
 			</div>
@@ -738,7 +749,7 @@
 					<div class="skeleton-shimmer h-8 w-20 rounded-lg"></div>
 				{:else}
 					<SelectDropdown
-						options={item.options}
+						options={localizedOptions}
 						value={displayValue}
 						disabled={!enabled || isPushing}
 						disabledValues={disabledOptionValues}
@@ -761,7 +772,7 @@
 					<Tooltip text="Changes queued — will sync to device when pushed.">
 						<span
 							class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-							>Pending</span
+							>{t('Pending')}</span
 						>
 					</Tooltip>
 				{:else if isPushing}
@@ -785,7 +796,7 @@
 					>
 						<span
 							class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
-							>Changed on device</span
+							>{t('Changed on device')}</span
 						>
 					</Tooltip>
 				{/if}
@@ -793,7 +804,7 @@
 					<Tooltip text={advancedTooltip}>
 						<span
 							class="bright-badge rounded-md bg-primary/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-primary uppercase"
-							>Advanced</span
+							>{t('Advanced')}</span
 						>
 					</Tooltip>
 				{/if}
@@ -801,7 +812,7 @@
 					<Tooltip text="Requires Always Offroad or the car powered off.">
 						<span
 							class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-							>Offroad</span
+							>{t('Offroad')}</span
 						>
 					</Tooltip>
 				{/if}
@@ -809,24 +820,26 @@
 					<Tooltip text={disabledReasons.join('. ')}>
 						<span
 							class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-							>Unavailable</span
+							>{t('Unavailable')}</span
 						>
 					</Tooltip>
 				{/if}
 				{#if item.needs_onroad_cycle && enabled && !isDeviceOnly}
 					<Tooltip
-						text="Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+						text={t(
+							"Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+						)}
 					>
 						<span
 							class="bright-badge rounded-md bg-orange-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-400"
-							>Reboot to apply</span
+							>{t('Reboot to apply')}</span
 						>
 					</Tooltip>
 				{/if}
 			</div>
 			{#if item.description}
 				<p class="mt-0.5 text-[0.75rem] leading-snug font-[450] text-[var(--sl-text-3)]">
-					{@html sanitizeDescription(item.description)}
+					{@html sanitizeDescription(t(item.description))}
 				</p>
 			{/if}
 
@@ -859,7 +872,7 @@
 							<button
 								class="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] active:scale-[0.88] active:bg-[var(--sl-bg-subtle)] disabled:active:scale-100"
 								disabled={!enabled || isPushing}
-								aria-label="Decrease {item.title}"
+								aria-label={t('Decrease {name}', { name: displayTitle })}
 								onclick={() => {
 									const current =
 										displayValue !== undefined ? Number(displayValue) : Number(item.min);
@@ -918,7 +931,7 @@
 							<button
 								class="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] active:scale-[0.88] active:bg-[var(--sl-bg-subtle)] disabled:active:scale-100"
 								disabled={!enabled || isPushing}
-								aria-label="Increase {item.title}"
+								aria-label={t('Increase {name}', { name: displayTitle })}
 								onclick={() => {
 									const current =
 										displayValue !== undefined ? Number(displayValue) : Number(item.min);
@@ -956,18 +969,18 @@
 						>
 							<span
 								class="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold text-red-700 dark:text-red-400"
-								>Blocked</span
+								>{t('Blocked')}</span
 							>
 						</Tooltip>
 						<button
 							class="rounded-full bg-[var(--sl-bg-subtle)] px-1.5 py-0.5 text-[0.625rem] leading-none font-medium text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] active:scale-[0.92] active:bg-[var(--sl-bg-elevated)]"
-							onclick={handleRevert}>Revert</button
+							onclick={handleRevert}>{t('Revert')}</button
 						>
 					{:else if isQueued || pushState === 'pending'}
 						<Tooltip text="Changes queued — will sync to device when pushed.">
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Pending</span
+								>{t('Pending')}</span
 							>
 						</Tooltip>
 					{:else if isPushing}
@@ -991,7 +1004,7 @@
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
-								>Changed on device</span
+								>{t('Changed on device')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -999,7 +1012,7 @@
 						<Tooltip text={advancedTooltip}>
 							<span
 								class="bright-badge rounded-md bg-primary/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-primary uppercase"
-								>Advanced</span
+								>{t('Advanced')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -1007,7 +1020,7 @@
 						<Tooltip text="Requires Always Offroad or the car powered off.">
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Offroad</span
+								>{t('Offroad')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -1015,31 +1028,33 @@
 						<Tooltip text="This setting can only be changed on the device.">
 							<span
 								class="bright-badge rounded-md bg-blue-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-blue-700 uppercase dark:text-blue-400"
-								>Device only</span
+								>{t('Device only')}</span
 							>
 						</Tooltip>
 					{:else if disabledReasons.length > 0}
 						<Tooltip text={disabledReasons.join('. ')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Unavailable</span
+								>{t('Unavailable')}</span
 							>
 						</Tooltip>
 					{/if}
 					{#if item.needs_onroad_cycle && enabled && !isDeviceOnly}
 						<Tooltip
-							text="Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							text={t(
+								"Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-orange-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-400"
-								>Reboot to apply</span
+								>{t('Reboot to apply')}</span
 							>
 						</Tooltip>
 					{/if}
 				</div>
 				{#if item.description}
 					<p class="mt-0.5 text-[0.75rem] leading-snug font-[450] text-[var(--sl-text-3)]">
-						{@html sanitizeDescription(item.description)}
+						{@html sanitizeDescription(t(item.description))}
 					</p>
 				{/if}
 			</div>
@@ -1064,7 +1079,7 @@
 						<Tooltip text="Changes queued — will sync to device when pushed.">
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Pending</span
+								>{t('Pending')}</span
 							>
 						</Tooltip>
 					{:else if isPushing}
@@ -1088,7 +1103,7 @@
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
-								>Changed on device</span
+								>{t('Changed on device')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -1096,7 +1111,7 @@
 						<Tooltip text={advancedTooltip}>
 							<span
 								class="bright-badge rounded-md bg-primary/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-primary uppercase"
-								>Advanced</span
+								>{t('Advanced')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -1104,7 +1119,7 @@
 						<Tooltip text="Requires Always Offroad or the car powered off.">
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Offroad</span
+								>{t('Offroad')}</span
 							>
 						</Tooltip>
 					{/if}
@@ -1112,34 +1127,36 @@
 						<Tooltip text={disabledReasons.join('. ')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
-								>Unavailable</span
+								>{t('Unavailable')}</span
 							>
 						</Tooltip>
 					{/if}
 					{#if item.needs_onroad_cycle && enabled && !isDeviceOnly}
 						<Tooltip
-							text="Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							text={t(
+								"Takes effect after the next device reboot. If your car is on, you'll need to disengage and reboot the device."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-orange-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-orange-700 uppercase dark:text-orange-400"
-								>Reboot to apply</span
+								>{t('Reboot to apply')}</span
 							>
 						</Tooltip>
 					{/if}
 				</div>
 				{#if item.description}
 					<p class="mt-0.5 text-[0.75rem] leading-snug font-[450] text-[var(--sl-text-3)]">
-						{@html sanitizeDescription(item.description)}
+						{@html sanitizeDescription(t(item.description))}
 					</p>
 				{/if}
 			</div>
 			<div class="shrink-0">
 				{#if isLoading}
 					<div class="skeleton-shimmer h-9 w-32 rounded-lg"></div>
-				{:else if item.options && useDropdownForSegments}
+				{:else if localizedOptions && useDropdownForSegments}
 					<!-- Dropdown fallback when too many / too long options for compact segmented -->
 					<SelectDropdown
-						options={item.options}
+						options={localizedOptions}
 						value={displayValue}
 						disabled={!enabled || isPushing}
 						disabledValues={disabledOptionValues}
@@ -1149,11 +1166,11 @@
 							handleChange(isNaN(numVal) ? val : numVal);
 						}}
 					/>
-				{:else if item.options}
-					{@const selectedIdx = item.options.findIndex(
+				{:else if localizedOptions}
+					{@const selectedIdx = localizedOptions.findIndex(
 						(o) => String(displayValue) === String(o.value)
 					)}
-					{@const optCount = item.options.length}
+					{@const optCount = localizedOptions.length}
 					<div
 						class="relative flex min-w-[200px] rounded-lg bg-[var(--sl-bg-input)] p-1 transition-opacity duration-200 md:min-w-[280px]"
 						class:opacity-50={isPushing}
@@ -1169,7 +1186,7 @@
 								style="width: calc((100% - 0.5rem) / {optCount}); transform: translateX(calc({selectedIdx} * 100%));"
 							></div>
 						{/if}
-						{#each item.options as option, oi}
+						{#each localizedOptions as option, oi}
 							{@const isSelected = oi === selectedIdx}
 							{@const optEnabled = isOptionEnabled(option)}
 							<button
@@ -1204,7 +1221,7 @@
 				>{@render detailsBtn()}
 				{#if item.description}
 					<span class="ml-1.5 text-[0.75rem] font-[450] text-[var(--sl-text-3)]"
-						>{@html sanitizeDescription(item.description)}</span
+						>{@html sanitizeDescription(t(item.description))}</span
 					>
 				{/if}
 			</div>
@@ -1219,7 +1236,7 @@
 	{/if}
 
 	{#if item.details}
-		<InfoDetailsModal bind:open={detailsOpen} title={displayTitle} details={item.details} />
+		<InfoDetailsModal bind:open={detailsOpen} title={displayTitle} details={t(item.details)} />
 	{/if}
 </div>
 

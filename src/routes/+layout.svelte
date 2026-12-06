@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { locale, t } from '$lib/i18n/i18n.svelte';
+	$effect(() => {
+		document.documentElement.lang = locale.language === 'zh' ? 'zh-Hans' : 'en';
+	});
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.png';
 	import { page } from '$app/state';
@@ -219,7 +223,7 @@
 			'/dashboard/preferences': 'Preferences',
 			'/dashboard/whats-new': "What's new"
 		};
-		return `sunnylink${titles[path] ? ` - ${titles[path]}` : ''}`;
+		return `sunnylink${titles[path] ? ` - ${t(titles[path])}` : ''}`;
 	};
 
 	const closeDrawerOnMobile = () => {
@@ -591,7 +595,7 @@
 						<div class="flex items-center justify-between gap-3">
 							<label
 								for="main-drawer"
-								aria-label="open sidebar"
+								aria-label={t('open sidebar')}
 								class="btn btn-square text-[var(--sl-text-1)] btn-ghost transition-all duration-100 btn-sm active:scale-[0.88] active:bg-[var(--sl-bg-subtle)] lg:hidden"
 							>
 								<Menu size={20} />
@@ -611,10 +615,10 @@
 										<a
 											href="/dashboard/devices"
 											class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.75rem] font-medium text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.92] active:bg-[var(--sl-bg-subtle)]"
-											aria-label="Change selected device"
+											aria-label={t('Change selected device')}
 										>
 											<ArrowLeftRight size={14} aria-hidden="true" />
-											<span>Change device</span>
+											<span>{t('Change device')}</span>
 										</a>
 									{/if}
 									{#if authState.isAuthenticated && FEATURES.notificationBell}
@@ -625,7 +629,7 @@
 										<span
 											class="loading loading-spinner text-[var(--sl-text-3)]"
 											style="width: 16px; height: 16px;"
-											aria-label="Checking session"
+											aria-label={t('Checking session')}
 										></span>
 									{:else}
 										{#await data.streamed.deviceResult then result}
@@ -634,7 +638,7 @@
 													class="btn text-error btn-ghost transition-all duration-100 btn-sm active:scale-[0.97] active:bg-red-500/10"
 													onclick={() => invalidate('app:devices')}
 												>
-													Failed to load — Retry
+													{t('Failed to load — Retry')}
 												</button>
 											{/if}
 										{/await}
@@ -647,7 +651,7 @@
 									<a
 										href="/dashboard/devices"
 										class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.9] active:bg-[var(--sl-bg-subtle)]"
-										aria-label="Change selected device"
+										aria-label={t('Change selected device')}
 									>
 										<ArrowLeftRight size={16} aria-hidden="true" />
 									</a>
@@ -695,7 +699,7 @@
 
 		{#if !isChromeless}
 			<div class="drawer-side z-[51]">
-				<label for="main-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+				<label for="main-drawer" aria-label={t('close sidebar')} class="drawer-overlay"></label>
 				<aside
 					class={[
 						'flex h-[100dvh] flex-col overflow-hidden border-r border-[var(--sl-border)] bg-[var(--sl-bg-surface)]',
@@ -794,7 +798,7 @@
 										onclick={() => (settingsOpen = !settingsOpen)}
 									>
 										<span class={[drawerOpen ? 'block' : 'hidden', 'lg:block']}
-											>{section.label}</span
+											>{t(section.label)}</span
 										>
 										<ChevronDown
 											size={12}
@@ -822,7 +826,7 @@
 												'lg:block'
 											]}
 										>
-											{section.label}
+											{t(section.label)}
 										</span>
 									</div>
 									<ul class="flex flex-col gap-0.5">
@@ -865,7 +869,7 @@
 									{/if}
 									<Icon class="size-5 shrink-0" />
 									<span class={[drawerOpen ? 'block' : 'hidden', 'lg:block']}>
-										{item.label}
+										{t(item.label)}
 									</span>
 									{#if hasBadge}
 										<span
@@ -887,7 +891,7 @@
 								>
 									<Icon class="size-5 shrink-0" />
 									<span class={[drawerOpen ? 'block' : 'hidden', 'lg:block']}>
-										{item.label}
+										{t(item.label)}
 									</span>
 								</button>
 							{/if}
@@ -1001,7 +1005,7 @@
 				type="button"
 				class="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.88] active:bg-[var(--sl-bg-subtle)]"
 				onclick={dismissSessionExpired}
-				aria-label="Dismiss and return home"
+				aria-label={t('Dismiss and return home')}
 			>
 				<X size={16} />
 			</button>
@@ -1009,10 +1013,10 @@
 				id="session-expired-title"
 				class="pr-8 text-[1.0625rem] font-semibold text-[var(--sl-text-1)]"
 			>
-				Session expired
+				{t('Session expired')}
 			</h2>
 			<p class="mt-2 text-[0.875rem] leading-relaxed text-[var(--sl-text-2)]">
-				Sign in again to continue, or close this to browse the home page.
+				{t('Sign in again to continue, or close this to browse the home page.')}
 			</p>
 			<button
 				type="button"
@@ -1022,7 +1026,7 @@
 			>
 				{#if authState.isSigningIn}
 					<Loader2 size={14} class="animate-spin" aria-hidden="true" />
-					<span>Signing in…</span>
+					<span>{t('Signing in…')}</span>
 				{:else}
 					Sign in
 				{/if}
@@ -1032,14 +1036,14 @@
 				class="mt-2 inline-flex h-9 w-full items-center justify-center rounded-lg px-4 text-[0.8125rem] font-medium text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] active:bg-[var(--sl-bg-subtle)]"
 				onclick={dismissSessionExpired}
 			>
-				Maybe later
+				{t('Maybe later')}
 			</button>
 		</div>
 	</div>
 {/if}
 {#if isIOS && !isChromeless}
 	<PWAInstallPrompt
-		title="Install sunnylink"
+		title={t('Install sunnylink')}
 		body="Add to your Home Screen for fullscreen access and offline use."
 		shareLabel="Tap the Share button in Safari's toolbar"
 		addLabel={'Choose "Add to Home Screen"'}
