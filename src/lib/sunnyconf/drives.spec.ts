@@ -1,0 +1,54 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { loadVideo } from './drives';
+
+const peer = { origin: 'http://device.test:8765', token: 'test-token' };
+const drive = { route: '00000000--123456789a', start_unix: 0, segs: [25] };
+const signal = new AbortController().signal;
+
+vi.mock('./drive-remux', () => ({
+	remuxTransportStream: (buffer: ArrayBuffer) => new Blob([buffer], { type: 'video/mp4' })
+}));
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('fetches raw standard-definition video using pairing after no_segment', async () => {
+	const fetch = vi
+		.fn()
+		.mockResolvedValueOnce(Response.json({ error: 'no_segment' }, { status: 404 }))
+		.mockResolvedValueOnce(new Response(new Uint8Array([0x47])));
+	vi.stubGlobal('fetch', fetch);
+
+	const video = await loadVideo(peer, drive, 'q', 25, signal);
+	expect(video.downloadable).toBe(false);
+	expect(video.blob.type).toBe('video/mp4');
+	expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+		`${peer.origin}/drives/${drive.route}/video/q/25.mp4`,
+		`${peer.origin}/drives/${drive.route}/qcam/25.ts`
+	]);
+	for (const [, init] of fetch.mock.calls) {
+		expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
+	}
+});
+
+it('preserves the original MP4 download when the device provides one', async () => {
+	const blob = new Blob(['video'], { type: 'video/mp4' });
+	const fetch = vi.fn().mockResolvedValue(new Response(blob));
+	vi.stubGlobal('fetch', fetch);
+	expect(await loadVideo(peer, drive, 'q', 25, signal)).toEqual({ blob, downloadable: true });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['q', 401, 'unauthorized'],
+	['q', 403, 'forbidden'],
+	['q', 404, 'not_found'],
+	['road', 404, 'no_segment']
+] as const)('does not fall back from %s on HTTP %s (%s)', async (camera, status, error) => {
+	const fetch = vi.fn().mockResolvedValue(Response.json({ error }, { status }));
+	vi.stubGlobal('fetch', fetch);
+	await expect(loadVideo(peer, drive, camera, 25, signal)).rejects.toMatchObject({
+		status,
+		message: error
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

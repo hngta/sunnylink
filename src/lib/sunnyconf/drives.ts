@@ -21,7 +21,7 @@ export function listDrives(peer: Peer, signal: AbortSignal) {
 }
 
 export async function loadVideo(
-	peer: Peer,
+	peer: Pick<Peer, 'origin' | 'token'>,
 	drive: Drive,
 	camera: Camera,
 	segment: number,
@@ -34,16 +34,32 @@ export async function loadVideo(
 	) {
 		throw new DeviceError('invalid_segment', 400);
 	}
-	const response = await requestResponse(
-		peer,
-		`/drives/${drive.route}/video/${camera}/${segment}.mp4`,
-		{
+	const path = `/drives/${drive.route}`;
+	try {
+		const response = await requestResponse(peer, `${path}/video/${camera}/${segment}.mp4`, {
 			// Allow time for a cold remux and HD transfer without extending the JSON request timeout.
 			signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)])
+		});
+		const blob = await response.blob();
+		if (blob.size === 0 || blob.type !== 'video/mp4') throw new DeviceError('invalid_video', 502);
+		return { blob, downloadable: true };
+	} catch (error) {
+		if (
+			camera !== 'q' ||
+			!(error instanceof DeviceError) ||
+			error.status !== 404 ||
+			error.message !== 'no_segment'
+		) {
+			throw error;
 		}
-	);
-	if (!response.ok) throw new DeviceError('video_request_failed', response.status);
-	const blob = await response.blob();
-	if (blob.size === 0 || blob.type !== 'video/mp4') throw new DeviceError('invalid_video', 502);
-	return blob;
+	}
+
+	signal.throwIfAborted();
+	const response = await requestResponse(peer, `${path}/qcam/${segment}.ts`, {
+		signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)])
+	});
+	const transportStream = await response.arrayBuffer();
+	const { remuxTransportStream } = await import('./drive-remux');
+	signal.throwIfAborted();
+	return { blob: await remuxTransportStream(transportStream, signal), downloadable: false };
 }

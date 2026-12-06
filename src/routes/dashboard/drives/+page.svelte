@@ -20,6 +20,7 @@
 	let videoLoading = $state(false);
 	let videoError = $state('');
 	let videoUrl = $state('');
+	let downloadable = $state(false);
 
 	function errorMessage(error: unknown, kind: 'list' | 'video') {
 		if (error instanceof DeviceError) {
@@ -79,6 +80,7 @@
 		const selectedCamera = camera;
 		void videoRevision;
 		videoUrl = '';
+		downloadable = false;
 		videoLoading = false;
 		videoError = '';
 		playbackError = false;
@@ -98,7 +100,8 @@
 					controller.signal
 				);
 				if (controller.signal.aborted) return;
-				url = URL.createObjectURL(video);
+				url = URL.createObjectURL(video.blob);
+				downloadable = video.downloadable;
 				videoUrl = url;
 			} catch (error) {
 				if (!controller.signal.aborted) videoError = errorMessage(error, 'video');
@@ -185,7 +188,9 @@
 			{:else if videoUrl}
 				{#if playbackError}
 					<p role="status">
-						{t('This browser could not play this video. You can still download the MP4.')}
+						{downloadable
+							? t('This browser could not play this video. You can still download the MP4.')
+							: t('This browser could not play this video.')}
 					</p>
 				{:else}
 					<!-- Device recordings do not include caption tracks. -->
@@ -198,13 +203,15 @@
 						onerror={() => (playbackError = true)}
 					></video>
 				{/if}
-				<a
-					class="btn btn-primary"
-					href={videoUrl}
-					download={drive.route + '-' + camera + '-' + segment + '.mp4'}
-				>
-					{t('Download MP4')}
-				</a>
+				{#if downloadable}
+					<a
+						class="btn btn-primary"
+						href={videoUrl}
+						download={drive.route + '-' + camera + '-' + segment + '.mp4'}
+					>
+						{t('Download MP4')}
+					</a>
+				{/if}
 			{/if}
 		{/if}
 	</section>
