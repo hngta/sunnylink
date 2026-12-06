@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { routeHref, routeUrl } from '$lib/sunnyconf/navigation';
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.png';
 	import { page } from '$app/state';
-	import { afterNavigate, beforeNavigate, goto, invalidate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, invalidate } from '$app/navigation';
+	import { goto } from '$lib/sunnyconf/navigation';
 
-	import { authState, logtoClient } from '$lib/logto/auth.svelte';
+	import { authState, localSession } from '$lib/sunnyconf/session.svelte';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import {
 		Bot,
@@ -58,6 +60,8 @@
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 
+	import { t } from '$lib/i18n/i18n.svelte';
+
 	let { children, data } = $props();
 
 	type NavItem = {
@@ -72,7 +76,7 @@
 	let drawerOpen = $state(false);
 	let topBarHeight = $state(0);
 	let scrollEl = $state<HTMLDivElement | null>(null);
-	const pathname = $derived(page.url.pathname);
+	const pathname = $derived(routeUrl(page.url).pathname);
 
 	// Route-level device guard: device-scoped pages redirect to /dashboard/devices
 	// when there's no selection (typed URL, back-nav after clearing, etc.).
@@ -96,7 +100,8 @@
 	});
 
 	function scrollKey(url: URL): string {
-		return url.pathname + url.search;
+		const route = routeUrl(url);
+		return route.pathname + route.search;
 	}
 
 	// Page transitions are driven by Svelte's {#key pathname} + in:fade below so
@@ -219,7 +224,7 @@
 			'/dashboard/preferences': 'Preferences',
 			'/dashboard/whats-new': "What's new"
 		};
-		return `sunnylink${titles[path] ? ` - ${titles[path]}` : ''}`;
+		return `sunnylink${titles[path] ? ` - ${t(titles[path])}` : ''}`;
 	};
 
 	const closeDrawerOnMobile = () => {
@@ -330,8 +335,8 @@
 	let deviceFetchError = $state<import('./+layout').DeviceFetchError>(null);
 
 	async function checkSelectedDeviceStatus(deviceId: string) {
-		if (!logtoClient) return;
-		const token = await logtoClient.getIdToken();
+		if (!localSession) return;
+		const token = await localSession.getIdToken();
 		if (!token) return;
 		await checkDeviceStatus(deviceId, token);
 	}
@@ -591,7 +596,7 @@
 						<div class="flex items-center justify-between gap-3">
 							<label
 								for="main-drawer"
-								aria-label="open sidebar"
+								aria-label={t('open sidebar')}
 								class="btn btn-square text-[var(--sl-text-1)] btn-ghost transition-all duration-100 btn-sm active:scale-[0.88] active:bg-[var(--sl-bg-subtle)] lg:hidden"
 							>
 								<Menu size={20} />
@@ -609,12 +614,12 @@
 								<div class="flex items-center gap-3">
 									{#if deviceState.selectedDeviceId}
 										<a
-											href="/dashboard/devices"
+											href={routeHref('/dashboard/devices')}
 											class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[0.75rem] font-medium text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.92] active:bg-[var(--sl-bg-subtle)]"
-											aria-label="Change selected device"
+											aria-label={t('Change selected device')}
 										>
 											<ArrowLeftRight size={14} aria-hidden="true" />
-											<span>Change device</span>
+											<span>{t('Change device')}</span>
 										</a>
 									{/if}
 									{#if authState.isAuthenticated && FEATURES.notificationBell}
@@ -625,7 +630,7 @@
 										<span
 											class="loading loading-spinner text-[var(--sl-text-3)]"
 											style="width: 16px; height: 16px;"
-											aria-label="Checking session"
+											aria-label={t('Checking session')}
 										></span>
 									{:else}
 										{#await data.streamed.deviceResult then result}
@@ -634,7 +639,7 @@
 													class="btn text-error btn-ghost transition-all duration-100 btn-sm active:scale-[0.97] active:bg-red-500/10"
 													onclick={() => invalidate('app:devices')}
 												>
-													Failed to load — Retry
+													{t('Failed to load — Retry')}
 												</button>
 											{/if}
 										{/await}
@@ -645,9 +650,9 @@
 							<div class="flex items-center gap-2 lg:hidden">
 								{#if deviceState.selectedDeviceId}
 									<a
-										href="/dashboard/devices"
+										href={routeHref('/dashboard/devices')}
 										class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.9] active:bg-[var(--sl-bg-subtle)]"
-										aria-label="Change selected device"
+										aria-label={t('Change selected device')}
 									>
 										<ArrowLeftRight size={16} aria-hidden="true" />
 									</a>
@@ -695,7 +700,7 @@
 
 		{#if !isChromeless}
 			<div class="drawer-side z-[51]">
-				<label for="main-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+				<label for="main-drawer" aria-label={t('close sidebar')} class="drawer-overlay"></label>
 				<aside
 					class={[
 						'flex h-[100dvh] flex-col overflow-hidden border-r border-[var(--sl-border)] bg-[var(--sl-bg-surface)]',
@@ -706,17 +711,19 @@
 						'w-72 lg:w-[18rem]'
 					]}
 				>
-					<!-- Brand wordmark (non-interactive) -->
+					<!-- Keep the wordmark and credits within the existing sidebar header. -->
 					<div class="flex h-14 w-full shrink-0 items-center px-4 lg:px-5">
-						<p
-							class={[
-								'font-audiowide text-[0.75rem] font-semibold tracking-[0.20em] text-[var(--sl-text-2)] uppercase',
-								drawerOpen ? 'block' : 'hidden',
-								'lg:block'
-							]}
-						>
-							sunnylink
-						</p>
+						<div class={['flex-col gap-px', drawerOpen ? 'flex' : 'hidden', 'lg:flex']}>
+							<p
+								class="font-audiowide text-[0.75rem] leading-4 font-semibold tracking-[0.20em] text-[var(--sl-text-2)] uppercase"
+							>
+								sunnylink
+							</p>
+							<div class="text-[0.625rem] leading-3 text-[var(--sl-text-3)]">
+								<p>{t('via SunnyConf')}</p>
+								<p>{t('dev by Terence')}</p>
+							</div>
+						</div>
 					</div>
 
 					<nav
@@ -794,7 +801,7 @@
 										onclick={() => (settingsOpen = !settingsOpen)}
 									>
 										<span class={[drawerOpen ? 'block' : 'hidden', 'lg:block']}
-											>{section.label}</span
+											>{t(section.label)}</span
 										>
 										<ChevronDown
 											size={12}
@@ -822,7 +829,7 @@
 												'lg:block'
 											]}
 										>
-											{section.label}
+											{t(section.label)}
 										</span>
 									</div>
 									<ul class="flex flex-col gap-0.5">
@@ -853,7 +860,7 @@
 						<li class="list-none">
 							{#if item.href}
 								<a
-									href={item.href}
+									href={routeHref(item.href)}
 									onclick={closeDrawerOnMobile}
 									class={navItemClasses(active)}
 									aria-current={active ? 'page' : undefined}
@@ -865,7 +872,7 @@
 									{/if}
 									<Icon class="size-5 shrink-0" />
 									<span class={[drawerOpen ? 'block' : 'hidden', 'lg:block']}>
-										{item.label}
+										{t(item.label)}
 									</span>
 									{#if hasBadge}
 										<span
@@ -887,7 +894,7 @@
 								>
 									<Icon class="size-5 shrink-0" />
 									<span class={[drawerOpen ? 'block' : 'hidden', 'lg:block']}>
-										{item.label}
+										{t(item.label)}
 									</span>
 								</button>
 							{/if}
@@ -919,7 +926,7 @@
 								disabled={authState.isSigningIn}
 								onclick={async () => {
 									closeDrawerOnMobile();
-									await authState.signIn(`${window.location.origin}/auth/callback`);
+									await authState.signIn();
 								}}
 								class={[
 									'group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-all duration-100 hover:bg-[var(--sl-bg-subtle)] active:scale-[0.98] active:bg-[var(--sl-bg-elevated)] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent disabled:active:scale-100',
@@ -965,10 +972,7 @@
 	{devices}
 />
 
-<PairingModal
-	bind:open={deviceState.pairingState.isOpen}
-	bind:deviceType={deviceState.pairingState.deviceType}
-/>
+<PairingModal bind:open={deviceState.pairingState.isOpen} />
 
 {#if authState.isAuthenticated}
 	<WelcomeModal />
@@ -1001,7 +1005,7 @@
 				type="button"
 				class="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.88] active:bg-[var(--sl-bg-subtle)]"
 				onclick={dismissSessionExpired}
-				aria-label="Dismiss and return home"
+				aria-label={t('Dismiss and return home')}
 			>
 				<X size={16} />
 			</button>
@@ -1009,22 +1013,22 @@
 				id="session-expired-title"
 				class="pr-8 text-[1.0625rem] font-semibold text-[var(--sl-text-1)]"
 			>
-				Session expired
+				{t('Session expired')}
 			</h2>
 			<p class="mt-2 text-[0.875rem] leading-relaxed text-[var(--sl-text-2)]">
-				Sign in again to continue, or close this to browse the home page.
+				{t('Sign in again to continue, or close this to browse the home page.')}
 			</p>
 			<button
 				type="button"
 				disabled={authState.isSigningIn}
 				class="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-[0.875rem] font-medium text-white transition-all duration-100 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] active:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:opacity-70 disabled:active:scale-100"
-				onclick={() => authState.signIn(`${window.location.origin}/auth/callback`)}
+				onclick={() => authState.signIn()}
 			>
 				{#if authState.isSigningIn}
 					<Loader2 size={14} class="animate-spin" aria-hidden="true" />
-					<span>Signing in…</span>
+					<span>{t('Signing in…')}</span>
 				{:else}
-					Sign in
+					{t('Sign in')}
 				{/if}
 			</button>
 			<button
@@ -1032,14 +1036,14 @@
 				class="mt-2 inline-flex h-9 w-full items-center justify-center rounded-lg px-4 text-[0.8125rem] font-medium text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] active:bg-[var(--sl-bg-subtle)]"
 				onclick={dismissSessionExpired}
 			>
-				Maybe later
+				{t('Maybe later')}
 			</button>
 		</div>
 	</div>
 {/if}
 {#if isIOS && !isChromeless}
 	<PWAInstallPrompt
-		title="Install sunnylink"
+		title={t('Install sunnylink')}
 		body="Add to your Home Screen for fullscreen access and offline use."
 		shareLabel="Tap the Share button in Safari's toolbar"
 		addLabel={'Choose "Add to Home Screen"'}

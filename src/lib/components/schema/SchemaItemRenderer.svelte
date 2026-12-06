@@ -487,9 +487,9 @@
 			bind:open={offroadConfirmOpen}
 			onSuccess={async () => {
 				// Re-sync device status so offroadStatuses reflects the truth.
-				const { logtoClient } = await import('$lib/logto/auth.svelte');
+				const { localSession } = await import('$lib/sunnyconf/session.svelte');
 				const { checkDeviceStatus } = await import('$lib/api/device');
-				const token = await logtoClient?.getIdToken();
+				const token = await localSession?.getIdToken();
 				if (token) await checkDeviceStatus(deviceId, token, true);
 			}}
 		/>

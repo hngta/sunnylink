@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
+	import { routeHref } from '$lib/sunnyconf/navigation';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import { statusPolling } from '$lib/stores/statusPolling.svelte';
 	import { ChevronRight } from 'lucide-svelte';
@@ -52,9 +54,9 @@
 	     Chevron is mobile-hidden and desktop-hover-only — tap affordance is
 	     carried by hover bg + press on mobile. -->
 	<a
-		href="/dashboard/devices/{device.device_id}/details"
+		href={routeHref(`/dashboard/devices/${device.device_id}/details`)}
 		class="group flex items-center gap-3 p-4 transition-colors duration-100 hover:bg-[var(--sl-bg-elevated)]/60 focus-visible:bg-[var(--sl-bg-elevated)]/60 focus-visible:outline-none sm:gap-4 sm:p-5"
-		aria-label="Device details for {alias}"
+		aria-label={t('Device details for {name}', { name: alias })}
 	>
 		<span
 			class="block h-2.5 w-2.5 shrink-0 rounded-full {statusDotClass}"
@@ -96,30 +98,34 @@
 
 	<div class="border-t border-[var(--sl-border-muted)]"></div>
 
-	<dl class="grid grid-cols-3 gap-2 p-4 sm:p-5" aria-label="Device build info">
+	<dl class="grid grid-cols-3 gap-2 p-4 sm:p-5" aria-label={t('Device build info')}>
 		<div class="min-w-0">
-			<dt class="text-[0.6875rem] tracking-wider text-[var(--sl-text-3)] uppercase">Version</dt>
+			<dt class="text-[0.6875rem] tracking-wider text-[var(--sl-text-3)] uppercase">
+				{t('Version')}
+			</dt>
 			<dd class="mt-1 truncate text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
 				{#if !infoLoaded}
 					<span
 						class="inline-block h-3 w-16 animate-pulse rounded bg-[var(--sl-bg-elevated)]/80"
 						aria-hidden="true"
 					></span>
-					<span class="sr-only">Loading version</span>
+					<span class="sr-only">{t('Loading version')}</span>
 				{:else}
 					{version ?? '—'}
 				{/if}
 			</dd>
 		</div>
 		<div class="min-w-0">
-			<dt class="text-[0.6875rem] tracking-wider text-[var(--sl-text-3)] uppercase">Branch</dt>
+			<dt class="text-[0.6875rem] tracking-wider text-[var(--sl-text-3)] uppercase">
+				{t('Branch')}
+			</dt>
 			<dd class="mt-1 min-w-0 text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
 				{#if !infoLoaded}
 					<span
 						class="inline-block h-3 w-20 animate-pulse rounded bg-[var(--sl-bg-elevated)]/80"
 						aria-hidden="true"
 					></span>
-					<span class="sr-only">Loading branch</span>
+					<span class="sr-only">{t('Loading branch')}</span>
 				{:else if branch}
 					<MarqueeText
 						text={branch}
@@ -131,14 +137,16 @@
 			</dd>
 		</div>
 		<div class="min-w-0">
-			<dt class="text-[0.6875rem] tracking-wider text-[var(--sl-text-3)] uppercase">Commit</dt>
+			<dt class="text-[0.6875rem] tracking-wider text-[var(--sl-text-3)] uppercase">
+				{t('Commit')}
+			</dt>
 			<dd class="mt-1 truncate text-[0.8125rem] font-medium text-[var(--sl-text-1)]">
 				{#if !infoLoaded}
 					<span
 						class="inline-block h-3 w-14 animate-pulse rounded bg-[var(--sl-bg-elevated)]/80"
 						aria-hidden="true"
 					></span>
-					<span class="sr-only">Loading commit</span>
+					<span class="sr-only">{t('Loading commit')}</span>
 				{:else}
 					{commit ?? '—'}
 				{/if}

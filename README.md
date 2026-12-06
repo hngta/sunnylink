@@ -2,6 +2,20 @@
 
 Remote management platform for **comma devices running [sunnypilot](https://github.com/sunnypilot/sunnypilot)** - an open-source driver assistance system forked.
 
+## SunnyLink via SunnyConf
+
+Pair each comma device on the same local network through **My Devices → Pair Device**.
+Enter its SunnyConf pairing code and, if discovery does not find it, its private IP
+or a resolvable `.local` hostname (default port `8765`). The browser stores the
+device pairing, not the pairing code. Logto and the SunnyLink cloud are not used.
+
+Run `pnpm install --frozen-lockfile`, then `pnpm dev` for development or
+`pnpm build` for a regular static web build. Use local HTTP hosting if the browser
+blocks access from an HTTPS page to an HTTP device. Model and map downloads
+are initiated by the device and may still require internet access.
+
+## Upstream project reference
+
 ## What It Is
 
 sunnylink is a web-based control center that allows you to remotely manage comma devices running sunnypilot from anywhere in the world. Configure settings, switch driving models, monitor device status, and backup configurations through a secure, modern interface.

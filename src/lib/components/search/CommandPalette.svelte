@@ -10,7 +10,7 @@
 	import { MODEL_SETTINGS } from '$lib/types/settings';
 	import { modalLock } from '$lib/utils/modalLock';
 	import { portal } from '$lib/utils/portal';
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/sunnyconf/navigation';
 	import type { FuseResultMatch } from 'fuse.js';
 
 	interface DisplayResult {

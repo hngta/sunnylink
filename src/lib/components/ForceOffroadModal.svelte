@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import { Athenav0Client } from '$lib/api/client';
-	import { logtoClient } from '$lib/logto/auth.svelte';
+	import { localSession } from '$lib/sunnyconf/session.svelte';
 	import { encodeParamValue } from '$lib/utils/device';
 	import { checkDeviceStatus } from '$lib/api/device';
 	import { Loader2, AlertTriangle } from 'lucide-svelte';
@@ -43,7 +44,7 @@
 		error = null;
 
 		try {
-			const token = await logtoClient?.getIdToken();
+			const token = await localSession?.getIdToken();
 			if (!token) throw new Error('Not authenticated');
 
 			// Prepare payload for OffroadMode
@@ -121,7 +122,7 @@
 			onclick={() => {
 				if (!pushing) open = false;
 			}}
-			aria-label="Close modal"
+			aria-label={t('Close modal')}
 			disabled={pushing}
 		></button>
 		<div
@@ -131,22 +132,24 @@
 			<div class="border-b border-red-500/20 bg-red-500/10 p-6">
 				<div class="flex items-center gap-3 text-red-500">
 					<AlertTriangle size={28} />
-					<h3 class="text-xl font-bold">Enable Always Offroad Mode</h3>
+					<h3 class="text-xl font-bold">{t('Enable Always Offroad Mode')}</h3>
 				</div>
 			</div>
 
 			<div class="p-6">
 				<div class="mb-6 space-y-4 text-[var(--sl-text-2)]">
 					<p class="font-semibold text-[var(--sl-text-1)]">
-						WARNING: This action will immediately stop the vehicle from engaging.
+						{t('WARNING: This action will immediately stop the vehicle from engaging.')}
 					</p>
 					<p>
-						Enabling Always Offroad Mode while driving is extremely dangerous and will cause
-						sunnypilot to disengage immediately.
+						{t(
+							'Enabling Always Offroad Mode while driving is extremely dangerous and will cause sunnypilot to disengage immediately.'
+						)}
 					</p>
 					<p>
-						Only proceed if the vehicle is parked and you need to keep the device in offroad mode
-						for maintenance or updates.
+						{t(
+							'Only proceed if the vehicle is parked and you need to keep the device in offroad mode for maintenance or updates.'
+						)}
 					</p>
 				</div>
 
@@ -155,7 +158,9 @@
 						class="mb-6 flex items-center gap-3 rounded-lg bg-red-50 p-4 text-red-600 dark:bg-red-500/10 dark:text-red-400"
 					>
 						<AlertTriangle size={20} />
-						<p>sunnypilot is currently engaged. Disengage before enabling Always Offroad Mode.</p>
+						<p>
+							{t('sunnypilot is currently engaged. Disengage before enabling Always Offroad Mode.')}
+						</p>
 					</div>
 				{:else if error}
 					<div
@@ -175,7 +180,7 @@
 						/>
 						<span
 							class="label-text pr-1 text-sm leading-relaxed break-words whitespace-normal text-[var(--sl-text-1)]"
-							>I understand the risks and want to proceed</span
+							>{t('I understand the risks and want to proceed')}</span
 						>
 					</label>
 				</div>
@@ -189,7 +194,7 @@
 					onclick={() => (open = false)}
 					disabled={pushing}
 				>
-					Cancel
+					{t('Cancel')}
 				</button>
 				<button
 					class="btn min-w-[140px] transition-transform btn-error active:scale-[0.98] active:brightness-90"
@@ -198,9 +203,9 @@
 				>
 					{#if pushing}
 						<Loader2 size={18} class="mr-2 animate-spin" />
-						Enabling...
+						{t('Enabling...')}
 					{:else}
-						Enable Always Offroad Mode
+						{t('Enable Always Offroad Mode')}
 					{/if}
 				</button>
 			</div>

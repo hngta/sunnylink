@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/i18n.svelte';
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
@@ -6,7 +7,7 @@
 	import { modalLock } from '$lib/utils/modalLock';
 	import { AlertTriangle, Loader2, Trash2, X, ChevronLeft, ExternalLink } from 'lucide-svelte';
 	import { deregisterDevice, removeUserFromDevice } from '$lib/api/device';
-	import { logtoClient } from '$lib/logto/auth.svelte';
+	import { localSession } from '$lib/sunnyconf/session.svelte';
 
 	let {
 		open = $bindable(false),
@@ -73,7 +74,7 @@
 		fatalError = false;
 
 		try {
-			const token = await logtoClient?.getIdToken();
+			const token = await localSession?.getIdToken();
 			if (!token) throw new Error('Not authenticated');
 
 			try {
@@ -142,7 +143,7 @@
 				class="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.9] active:bg-[var(--sl-bg-subtle)] disabled:opacity-50 disabled:active:scale-100"
 				onclick={close}
 				disabled={isProcessing}
-				aria-label="Dismiss"
+				aria-label={t('Dismiss')}
 			>
 				<X size={16} />
 			</button>
@@ -152,7 +153,7 @@
 					id="deregister-modal-title"
 					class="pr-10 text-[1.125rem] font-semibold tracking-[-0.01em] text-[var(--sl-text-1)]"
 				>
-					Before you deregister
+					{t('Before you deregister')}
 				</h2>
 				<div
 					class="mt-3 flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/5 px-4 py-3 dark:bg-red-500/10"
@@ -163,13 +164,14 @@
 						aria-hidden="true"
 					/>
 					<p class="text-[0.8125rem] leading-relaxed text-red-700 dark:text-red-300">
-						<span class="font-medium">This is destructive and permanent.</span> Deregistering removes
-						this device from your account and is irreversible.
+						<span class="font-medium">{t('This is destructive and permanent.')}</span>
+						{t('Deregistering removes this device from your account and is irreversible.')}
 					</p>
 				</div>
 				<p class="mt-4 text-[0.875rem] leading-relaxed text-[var(--sl-text-2)]">
-					Most issues — device offline, settings not syncing, login problems — don't require a
-					deregister. Reporting a bug on the community forum is almost always the right first step.
+					{t(
+						"Most issues — device offline, settings not syncing, login problems — don't require a deregister. Reporting a bug on the community forum is almost always the right first step."
+					)}
 				</p>
 
 				<a
@@ -178,7 +180,7 @@
 					rel="noopener"
 					class="mt-5 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-[0.875rem] font-medium text-white transition-all duration-100 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] active:opacity-85"
 				>
-					<span>Report an issue on the forum</span>
+					<span>{t('Report an issue on the forum')}</span>
 					<ExternalLink size={14} aria-hidden="true" />
 				</a>
 				<button
@@ -186,7 +188,7 @@
 					onclick={continueAnyway}
 					class="mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg border border-[var(--sl-border)] bg-transparent px-4 text-[0.875rem] font-medium text-[var(--sl-text-2)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] active:bg-[var(--sl-bg-subtle)]"
 				>
-					Continue anyway
+					{t('Continue anyway')}
 				</button>
 			{:else}
 				<div class="mb-1 flex items-center gap-1">
@@ -195,19 +197,21 @@
 						onclick={backToStage1}
 						disabled={isProcessing}
 						class="-ml-2 inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--sl-text-3)] transition-all duration-100 hover:bg-[var(--sl-bg-elevated)] hover:text-[var(--sl-text-1)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.9] active:bg-[var(--sl-bg-subtle)] disabled:opacity-50 disabled:active:scale-100"
-						aria-label="Back"
+						aria-label={t('Back')}
 					>
 						<ChevronLeft size={16} />
 					</button>
-					<span class="text-[0.75rem] text-[var(--sl-text-3)]">Step 2 of 2</span>
+					<span class="text-[0.75rem] text-[var(--sl-text-3)]">{t('Step 2 of 2')}</span>
 				</div>
 				<h2
 					id="deregister-modal-title"
 					class="pr-10 text-[1.125rem] font-semibold tracking-[-0.01em] text-[var(--sl-text-1)]"
 				>
-					Confirm deregister
+					{t('Confirm deregister')}
 				</h2>
-				<p class="mt-2 text-[0.8125rem] text-[var(--sl-text-2)]">You're about to deregister:</p>
+				<p class="mt-2 text-[0.8125rem] text-[var(--sl-text-2)]">
+					{t("You're about to deregister:")}
+				</p>
 				<div
 					class="mt-2 rounded-lg border border-[var(--sl-border)] bg-[var(--sl-bg-elevated)]/60 px-3 py-2.5"
 				>
@@ -216,7 +220,9 @@
 					</p>
 					<dl class="mt-1 flex flex-col gap-0.5">
 						<div class="flex items-baseline gap-2">
-							<dt class="shrink-0 text-[0.6875rem] text-[var(--sl-text-3)]">sunnylink Device ID</dt>
+							<dt class="shrink-0 text-[0.6875rem] text-[var(--sl-text-3)]">
+								{t('sunnylink Device ID')}
+							</dt>
 							<dd
 								class="min-w-0 flex-1 truncate text-right text-[0.6875rem] text-[var(--sl-text-2)]"
 							>
@@ -236,8 +242,7 @@
 							class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[var(--sl-border)] text-primary accent-primary focus-visible:outline-2 focus-visible:outline-primary"
 						/>
 						<span class="text-[0.8125rem] leading-relaxed text-[var(--sl-text-2)]">
-							I understand this is <span class="font-medium text-[var(--sl-text-1)]">permanent</span
-							> and cannot be undone.
+							{t('I understand this is permanent and cannot be undone.')}
 						</span>
 					</label>
 					<label
@@ -249,17 +254,14 @@
 							class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[var(--sl-border)] text-primary accent-primary focus-visible:outline-2 focus-visible:outline-primary"
 						/>
 						<span class="text-[0.8125rem] leading-relaxed text-[var(--sl-text-2)]">
-							I want to <span class="font-medium text-[var(--sl-text-1)]">deregister</span> this device
-							from my account.
+							{t('I want to deregister this device from my account.')}
 						</span>
 					</label>
 				</div>
 
 				<div class="mt-4">
 					<label for="deregister-confirm" class="block text-[0.8125rem] text-[var(--sl-text-2)]">
-						Type <span class="font-mono font-semibold text-[var(--sl-text-1)]"
-							>{CONFIRM_PHRASE}</span
-						> to confirm:
+						{t('Type {phrase} to confirm:', { phrase: CONFIRM_PHRASE })}
 					</label>
 					<input
 						id="deregister-confirm"
@@ -293,10 +295,10 @@
 				>
 					{#if isProcessing}
 						<Loader2 size={14} class="animate-spin" aria-hidden="true" />
-						<span>Deregistering…</span>
+						<span>{t('Deregistering…')}</span>
 					{:else}
 						<Trash2 size={14} aria-hidden="true" />
-						<span>Deregister device</span>
+						<span>{t('Deregister device')}</span>
 					{/if}
 				</button>
 			{/if}
