@@ -19,8 +19,8 @@ it('fetches raw standard-definition video using pairing after no_segment', async
 	vi.stubGlobal('fetch', fetch);
 
 	const video = await loadVideo(peer, drive, 'q', 25, signal);
-	expect(video.downloadable).toBe(false);
-	expect(video.blob.type).toBe('video/mp4');
+	expect(video.type).toBe('video/mp4');
+	expect(new Uint8Array(await video.arrayBuffer())).toEqual(new Uint8Array([0x47]));
 	expect(fetch.mock.calls.map(([url]) => url)).toEqual([
 		`${peer.origin}/drives/${drive.route}/video/q/25.mp4`,
 		`${peer.origin}/drives/${drive.route}/qcam/25.ts`
@@ -34,7 +34,9 @@ it('preserves the original MP4 download when the device provides one', async () 
 	const blob = new Blob(['video'], { type: 'video/mp4' });
 	const fetch = vi.fn().mockResolvedValue(new Response(blob));
 	vi.stubGlobal('fetch', fetch);
-	expect(await loadVideo(peer, drive, 'q', 25, signal)).toEqual({ blob, downloadable: true });
+	const video = await loadVideo(peer, drive, 'q', 25, signal);
+	expect(video.type).toBe('video/mp4');
+	expect(await video.text()).toBe('video');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
 

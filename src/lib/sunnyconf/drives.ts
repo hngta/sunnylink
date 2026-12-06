@@ -42,7 +42,7 @@ export async function loadVideo(
 		});
 		const blob = await response.blob();
 		if (blob.size === 0 || blob.type !== 'video/mp4') throw new DeviceError('invalid_video', 502);
-		return { blob, downloadable: true };
+		return blob;
 	} catch (error) {
 		if (
 			camera !== 'q' ||
@@ -61,5 +61,5 @@ export async function loadVideo(
 	const transportStream = await response.arrayBuffer();
 	const { remuxTransportStream } = await import('./drive-remux');
 	signal.throwIfAborted();
-	return { blob: await remuxTransportStream(transportStream, signal), downloadable: false };
+	return remuxTransportStream(transportStream, signal);
 }

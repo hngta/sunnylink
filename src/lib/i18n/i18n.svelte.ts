@@ -42,7 +42,6 @@ const zh: Record<string, string> = {
 		'无法加载影像，请检查设备连接后重试。',
 	'This browser could not play this video. You can still download the MP4.':
 		'当前浏览器无法播放该影像，仍可下载 MP4 文件。',
-	'This browser could not play this video.': '当前浏览器无法播放该影像。',
 	'Retry video': '重新加载影像',
 	'Download MP4': '下载 MP4',
 	Vehicle: '车型',
