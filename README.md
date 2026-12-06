@@ -16,6 +16,8 @@ are initiated by the device and may still require internet access.
 
 默认使用简体中文，可在 **偏好设置 → 语言** 切换。没有译文的设置保留设备原文。
 
+通过 **行车记录** 预览并下载设备录像。需要设备支持 SunnyConf 行车记录接口。
+
 ## Upstream project reference
 
 ## What It Is
