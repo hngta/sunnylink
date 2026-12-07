@@ -71,8 +71,8 @@
 	let isAdvancedGated = $derived(isAdvanced && !ruleContext.paramValues.ShowAdvancedControls);
 	let advancedTooltip = $derived(
 		isAdvancedGated
-			? 'Advanced setting. Enable "Show Advanced Controls" in Developer to access.'
-			: 'This is an advanced setting.'
+			? t('Advanced setting. Enable "Show Advanced Controls" in Developer to access.')
+			: t('This is an advanced setting.')
 	);
 	let isPushing = $derived(pushState === 'pushing');
 
@@ -106,7 +106,7 @@
 	let capabilityLabels = $derived(schemaState.schemas[deviceId]?.capability_labels);
 
 	let disabledReasons = $derived.by(() => {
-		if (isDeviceOnly) return ['This setting can only be changed on the device.'];
+		if (isDeviceOnly) return [t('This setting can only be changed on the device.')];
 		const reasons: string[] = [];
 		if (!visible) {
 			const visReasons = getDisabledReasons(
@@ -118,7 +118,7 @@
 			if (visReasons.length > 0) {
 				reasons.push(...visReasons);
 			} else if (isAdvanced) {
-				reasons.push('Enable "Show Advanced Controls" to use this setting.');
+				reasons.push(t('Enable "Show Advanced Controls" to use this setting.'));
 			}
 		}
 		if (!enabledByRules) {
@@ -516,7 +516,9 @@
 					{@render detailsBtn()}
 					{#if isBlocked}
 						<Tooltip
-							text="Blocked — this setting requires offroad. Will sync when the car is powered off."
+							text={t(
+								'Blocked — this setting requires offroad. Will sync when the car is powered off.'
+							)}
 						>
 							<span
 								class="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold text-red-700 dark:text-red-400"
@@ -528,7 +530,7 @@
 							onclick={handleRevert}>{t('Revert')}</button
 						>
 					{:else if isQueued || pushState === 'pending'}
-						<Tooltip text="Changes queued — will sync to device when pushed.">
+						<Tooltip text={t('Changes queued — will sync to device when pushed.')}>
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Pending')}</span
@@ -552,7 +554,9 @@
 						>
 					{:else if hasDrift}
 						<Tooltip
-							text="This setting's value was changed directly on the device since the last sync."
+							text={t(
+								"This setting's value was changed directly on the device since the last sync."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
@@ -569,7 +573,7 @@
 						</Tooltip>
 					{/if}
 					{#if needsOffroad && !ruleContext.isOffroad}
-						<Tooltip text="Requires Always Offroad or the car powered off.">
+						<Tooltip text={t('Requires Always Offroad or the car powered off.')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Offroad')}</span
@@ -577,7 +581,7 @@
 						</Tooltip>
 					{/if}
 					{#if isDeviceOnly}
-						<Tooltip text="This setting can only be changed on the device.">
+						<Tooltip text={t('This setting can only be changed on the device.')}>
 							<span
 								class="bright-badge rounded-md bg-blue-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-blue-700 uppercase dark:text-blue-400"
 								>{t('Device only')}</span
@@ -651,7 +655,9 @@
 					>{@render detailsBtn()}
 					{#if isBlocked}
 						<Tooltip
-							text="Blocked — this setting requires offroad. Will sync when the car is powered off."
+							text={t(
+								'Blocked — this setting requires offroad. Will sync when the car is powered off.'
+							)}
 						>
 							<span
 								class="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold text-red-700 dark:text-red-400"
@@ -663,7 +669,7 @@
 							onclick={handleRevert}>{t('Revert')}</button
 						>
 					{:else if isQueued || pushState === 'pending'}
-						<Tooltip text="Changes queued — will sync to device when pushed.">
+						<Tooltip text={t('Changes queued — will sync to device when pushed.')}>
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Pending')}</span
@@ -686,7 +692,9 @@
 						>
 					{:else if hasDrift}
 						<Tooltip
-							text="This setting's value was changed directly on the device since the last sync."
+							text={t(
+								"This setting's value was changed directly on the device since the last sync."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
@@ -703,7 +711,7 @@
 						</Tooltip>
 					{/if}
 					{#if needsOffroad && !ruleContext.isOffroad}
-						<Tooltip text="Requires Always Offroad or the car powered off.">
+						<Tooltip text={t('Requires Always Offroad or the car powered off.')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Offroad')}</span
@@ -711,7 +719,7 @@
 						</Tooltip>
 					{/if}
 					{#if isDeviceOnly}
-						<Tooltip text="This setting can only be changed on the device.">
+						<Tooltip text={t('This setting can only be changed on the device.')}>
 							<span
 								class="bright-badge rounded-md bg-blue-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-blue-700 uppercase dark:text-blue-400"
 								>{t('Device only')}</span
@@ -769,7 +777,7 @@
 				<span class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">{displayTitle}</span
 				>{@render detailsBtn()}
 				{#if isQueued || pushState === 'pending'}
-					<Tooltip text="Changes queued — will sync to device when pushed.">
+					<Tooltip text={t('Changes queued — will sync to device when pushed.')}>
 						<span
 							class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 							>{t('Pending')}</span
@@ -792,7 +800,7 @@
 					>
 				{:else if hasDrift}
 					<Tooltip
-						text="This setting's value was changed directly on the device since the last sync."
+						text={t("This setting's value was changed directly on the device since the last sync.")}
 					>
 						<span
 							class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
@@ -809,7 +817,7 @@
 					</Tooltip>
 				{/if}
 				{#if needsOffroad && !ruleContext.isOffroad}
-					<Tooltip text="Requires Always Offroad or the car powered off.">
+					<Tooltip text={t('Requires Always Offroad or the car powered off.')}>
 						<span
 							class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 							>{t('Offroad')}</span
@@ -965,7 +973,9 @@
 					>{@render detailsBtn()}
 					{#if isBlocked}
 						<Tooltip
-							text="Blocked — this setting requires offroad. Will sync when the car is powered off."
+							text={t(
+								'Blocked — this setting requires offroad. Will sync when the car is powered off.'
+							)}
 						>
 							<span
 								class="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold text-red-700 dark:text-red-400"
@@ -977,7 +987,7 @@
 							onclick={handleRevert}>{t('Revert')}</button
 						>
 					{:else if isQueued || pushState === 'pending'}
-						<Tooltip text="Changes queued — will sync to device when pushed.">
+						<Tooltip text={t('Changes queued — will sync to device when pushed.')}>
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Pending')}</span
@@ -1000,7 +1010,9 @@
 						>
 					{:else if hasDrift}
 						<Tooltip
-							text="This setting's value was changed directly on the device since the last sync."
+							text={t(
+								"This setting's value was changed directly on the device since the last sync."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
@@ -1017,7 +1029,7 @@
 						</Tooltip>
 					{/if}
 					{#if needsOffroad && !ruleContext.isOffroad}
-						<Tooltip text="Requires Always Offroad or the car powered off.">
+						<Tooltip text={t('Requires Always Offroad or the car powered off.')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Offroad')}</span
@@ -1025,7 +1037,7 @@
 						</Tooltip>
 					{/if}
 					{#if isDeviceOnly}
-						<Tooltip text="This setting can only be changed on the device.">
+						<Tooltip text={t('This setting can only be changed on the device.')}>
 							<span
 								class="bright-badge rounded-md bg-blue-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-blue-700 uppercase dark:text-blue-400"
 								>{t('Device only')}</span
@@ -1076,7 +1088,7 @@
 					<span class="text-[0.8125rem] font-medium text-[var(--sl-text-1)]">{displayTitle}</span
 					>{@render detailsBtn()}
 					{#if isQueued || pushState === 'pending'}
-						<Tooltip text="Changes queued — will sync to device when pushed.">
+						<Tooltip text={t('Changes queued — will sync to device when pushed.')}>
 							<span
 								class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[0.625rem] leading-none font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Pending')}</span
@@ -1099,7 +1111,9 @@
 						>
 					{:else if hasDrift}
 						<Tooltip
-							text="This setting's value was changed directly on the device since the last sync."
+							text={t(
+								"This setting's value was changed directly on the device since the last sync."
+							)}
 						>
 							<span
 								class="bright-badge rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-cyan-700 uppercase dark:text-cyan-400"
@@ -1116,7 +1130,7 @@
 						</Tooltip>
 					{/if}
 					{#if needsOffroad && !ruleContext.isOffroad}
-						<Tooltip text="Requires Always Offroad or the car powered off.">
+						<Tooltip text={t('Requires Always Offroad or the car powered off.')}>
 							<span
 								class="bright-badge rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[0.6rem] font-semibold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 								>{t('Offroad')}</span

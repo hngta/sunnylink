@@ -9,6 +9,7 @@ import {
 	type RuleContext
 } from './evaluator';
 import type { Rule } from '$lib/types/schema';
+import { setLanguage } from '$lib/i18n/i18n.svelte';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -527,7 +528,7 @@ describe('real-world rule combinations', () => {
 
 		expect(isEnabled(rules, noCar)).toBe(false);
 		const reasons = getDisabledReasons(rules, noCar);
-		expect(reasons).toEqual(['Start the vehicle to check vehicle compatibility']);
+		expect(reasons).toEqual(['请启动车辆以检查兼容性']);
 	});
 
 	it('no car fingerprinted, device without car field list: every capability gets vehicle-start message', () => {
@@ -535,9 +536,7 @@ describe('real-world rule combinations', () => {
 		const noCar = ctx();
 		noCar.capabilities!.brand = '';
 
-		expect(getDisabledReasons(rules, noCar)).toEqual([
-			'Start the vehicle to check vehicle compatibility'
-		]);
+		expect(getDisabledReasons(rules, noCar)).toEqual(['请启动车辆以检查兼容性']);
 	});
 
 	it('no car fingerprinted: non-car capability rules keep their own label', () => {
@@ -550,6 +549,29 @@ describe('real-world rule combinations', () => {
 			getDisabledReasons(rules, noCar, undefined, {
 				custom_model_active: 'Non-Default model selected'
 			})
-		).toEqual(['Requires Non-Default model selected']);
+		).toEqual(['需要选择非默认模型']);
+	});
+
+	it('localizes the NNLC requirement with or without device labels and retains English', () => {
+		const rules: Rule[] = [{ type: 'capability', field: 'torque_allowed', equals: true }];
+		const angleSteering = ctx();
+		angleSteering.capabilities!.torque_allowed = false;
+		const labels = {
+			torque_allowed: 'torque steering (not available for angle steering vehicles)'
+		};
+
+		setLanguage('zh');
+		try {
+			const expected = ['需要扭矩转向（采用角度转向的车型不支持）'];
+			expect(getDisabledReasons(rules, angleSteering)).toEqual(expected);
+			expect(getDisabledReasons(rules, angleSteering, undefined, labels)).toEqual(expected);
+
+			setLanguage('en');
+			expect(getDisabledReasons(rules, angleSteering, undefined, labels)).toEqual([
+				'Requires torque steering (not available for angle steering vehicles)'
+			]);
+		} finally {
+			setLanguage('zh');
+		}
 	});
 });

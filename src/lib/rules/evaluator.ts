@@ -24,6 +24,7 @@
  * - String↔number coercion: parseInt/parseFloat for comparisons
  */
 
+import { settingTitle, t } from '$lib/i18n/i18n.svelte';
 import type { Rule, Capabilities } from '$lib/types/schema';
 
 export interface RuleContext {
@@ -228,7 +229,7 @@ function _describeFailedRule(
 			return null;
 
 		case 'not_engaged':
-			return 'Disengage the vehicle to change this setting';
+			return t('Disengage the vehicle to change this setting');
 
 		case 'capability': {
 			// When no car is fingerprinted (brand empty), car-derived capabilities show a
@@ -236,32 +237,38 @@ function _describeFailedRule(
 			// car field list, so every capability is treated as car-derived for them.
 			const carField = ctx.carCapabilityFields?.includes(rule.field) ?? true;
 			const noCarFingerprinted = ctx.capabilities && !ctx.capabilities.brand && carField;
-			if (noCarFingerprinted) return 'Start the vehicle to check vehicle compatibility';
+			if (noCarFingerprinted) return t('Start the vehicle to check vehicle compatibility');
 
-			const label = capLabels?.[rule.field] ?? CAPABILITY_LABELS_FALLBACK[rule.field] ?? rule.field;
-			if (rule.equals === true) return `Requires ${label}`;
-			if (rule.equals === false) return `Not available with ${label}`;
-			return `Requires ${label} = ${rule.equals}`;
+			const label = t(
+				capLabels?.[rule.field] ?? CAPABILITY_LABELS_FALLBACK[rule.field] ?? rule.field
+			);
+			if (rule.equals === true) return t('Requires {label}', { label });
+			if (rule.equals === false) return t('Not available with {label}', { label });
+			return t('Requires {label} = {value}', { label, value: String(rule.equals) });
 		}
 
 		case 'param': {
 			const paramVal = ctx.paramValues[rule.key];
 			if (paramVal === undefined || paramVal === null) return null;
-			const title = paramTitleLookup?.(rule.key) ?? rule.key;
-			if (rule.equals === true) return `Enable "${title}" first`;
-			if (rule.equals === false) return `Disable "${title}" first`;
-			return `Requires "${title}" = ${rule.equals}`;
+			const title = settingTitle(rule.key, paramTitleLookup?.(rule.key) ?? rule.key);
+			if (rule.equals === true) return t('Enable "{title}" first', { title });
+			if (rule.equals === false) return t('Disable "{title}" first', { title });
+			return t('Requires "{title}" = {value}', { title, value: String(rule.equals) });
 		}
 
 		case 'param_compare': {
-			const title = paramTitleLookup?.(rule.key) ?? rule.key;
+			const title = settingTitle(rule.key, paramTitleLookup?.(rule.key) ?? rule.key);
 			const opLabels: Record<string, string> = {
 				'>': 'above',
 				'<': 'below',
 				'>=': 'at least',
 				'<=': 'at most'
 			};
-			return `Requires "${title}" ${opLabels[rule.op] ?? rule.op} ${rule.value}`;
+			return t('Requires "{title}" {operator} {value}', {
+				title,
+				operator: t(opLabels[rule.op] ?? rule.op),
+				value: rule.value
+			});
 		}
 
 		case 'not': {
@@ -269,19 +276,23 @@ function _describeFailedRule(
 			if (rule.condition.type === 'param') {
 				const notParamVal = ctx.paramValues[rule.condition.key];
 				if (notParamVal === undefined || notParamVal === null) return null;
-				const title = paramTitleLookup?.(rule.condition.key) ?? rule.condition.key;
-				if (rule.condition.equals === true) return `Disable "${title}" first`;
-				if (rule.condition.equals === false) return `Enable "${title}" first`;
-				return `Requires "${title}" ≠ ${rule.condition.equals}`;
+				const title = settingTitle(
+					rule.condition.key,
+					paramTitleLookup?.(rule.condition.key) ?? rule.condition.key
+				);
+				if (rule.condition.equals === true) return t('Disable "{title}" first', { title });
+				if (rule.condition.equals === false) return t('Enable "{title}" first', { title });
+				return t('Requires "{title}" ≠ {value}', { title, value: String(rule.condition.equals) });
 			}
 			if (rule.condition.type === 'capability') {
-				const label =
-					capLabels?.[rule.condition.field] ??
-					CAPABILITY_LABELS_FALLBACK[rule.condition.field] ??
-					rule.condition.field;
-				if (rule.condition.equals === true) return `Not available with ${label}`;
-				if (rule.condition.equals === false) return `Requires ${label}`;
-				return `Not available when ${label} = ${rule.condition.equals}`;
+				const field = rule.condition.field;
+				const label = t(capLabels?.[field] ?? CAPABILITY_LABELS_FALLBACK[field] ?? field);
+				if (rule.condition.equals === true) return t('Not available with {label}', { label });
+				if (rule.condition.equals === false) return t('Requires {label}', { label });
+				return t('Not available when {label} = {value}', {
+					label,
+					value: String(rule.condition.equals)
+				});
 			}
 			// Fallback: try inner description (for nested rules)
 			if (!evaluateRule(rule.condition, ctx)) {
@@ -300,13 +311,14 @@ function _describeFailedRule(
 			if (descs.length === 0) return null;
 			if (descs.length === 1) return descs[0]!;
 			// Strip common "Requires " prefix for joined message
-			const prefix = 'Requires ';
+			const prefix = t('Requires ');
+			const separator = t(' or ');
 			const allHavePrefix = descs.every((d) => d.startsWith(prefix));
 			if (allHavePrefix) {
 				const items = descs.map((d) => d.slice(prefix.length));
-				return `${prefix}${items.join(' or ')}`;
+				return `${prefix}${items.join(separator)}`;
 			}
-			return descs.join(' or ');
+			return descs.join(separator);
 		}
 
 		case 'all': {
