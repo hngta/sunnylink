@@ -17,7 +17,7 @@ it('fetches a segment thumbnail through the paired device without requesting vid
 		.mockResolvedValue(new Response(new Blob(['thumbnail'], { type: 'image/jpeg' })));
 	vi.stubGlobal('fetch', fetch);
 
-	const image = await loadThumbnail(peer, drive.route, 25, signal);
+	const image = await loadThumbnail(peer, drive.route, 25, 'q', signal);
 
 	expect(image.type).toBe('image/jpeg');
 	expect(fetch).toHaveBeenCalledTimes(1);
@@ -26,6 +26,21 @@ it('fetches a segment thumbnail through the paired device without requesting vid
 		'Bearer test-token'
 	);
 });
+
+it.each(['road', 'wide', 'driver'] as const)(
+	'requests only the selected %s preview',
+	async (camera) => {
+		const fetch = vi.fn().mockResolvedValue(Response.json({ error: 'no_thumb' }, { status: 404 }));
+		vi.stubGlobal('fetch', fetch);
+
+		await expect(loadThumbnail(peer, drive.route, 25, camera, signal)).rejects.toMatchObject({
+			status: 404
+		});
+		expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+			`${peer.origin}/drives/${drive.route}/thumb/${camera}/25`
+		]);
+	}
+);
 
 it('fetches raw standard-definition video using pairing after no_segment', async () => {
 	const fetch = vi

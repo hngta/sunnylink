@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DeviceConfigExport from '$lib/components/DeviceConfigExport.svelte';
 	import { t } from '$lib/i18n/i18n.svelte';
 	import { routeHref, routeUrl } from '$lib/sunnyconf/navigation';
 	import { page } from '$app/state';
@@ -653,6 +654,14 @@
 			</div>
 		{/key}
 	</div>
+
+	{#if category === 'developer' && !activeSubPanel && deviceId}
+		<div class="mx-auto w-full max-w-2xl px-4 xl:max-w-3xl">
+			{#key deviceId}
+				<DeviceConfigExport {deviceId} />
+			{/key}
+		</div>
+	{/if}
 
 	{#if !deviceId}
 		{#await data.streamed.deviceResult then result}

@@ -20,6 +20,12 @@ const zh: Record<string, string> = {
 	'Refresh recordings': '刷新行车记录',
 	'Loading recordings…': '正在加载行车记录…',
 	'No drive recordings found.': '未找到行车记录。',
+	'No recordings for this date.': '这一天没有行车记录。',
+	'Export Settings JSON': '导出配置 JSON',
+	'Reading device settings…': '正在读取设备配置…',
+	'Download JSON': '下载 JSON',
+	'Could not export settings. Check the device connection and try again.':
+		'无法导出配置。请检查设备连接后重试。',
 	'The device is indexing recordings. Refresh to see newly indexed trips.':
 		'设备正在整理行车记录，刷新后可查看新整理的行程。',
 	'This SunnyConf version does not provide the recordings API.':

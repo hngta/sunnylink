@@ -1,17 +1,19 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/i18n.svelte';
 	import { getPeer } from '$lib/sunnyconf/connection';
-	import { loadThumbnail } from '$lib/sunnyconf/drives';
+	import { loadThumbnail, type Camera } from '$lib/sunnyconf/drives';
 
 	let {
 		deviceId,
 		route,
 		segment,
+		camera,
 		available
 	}: {
 		deviceId: string;
 		route: string;
 		segment: number;
+		camera: Camera;
 		available: boolean;
 	} = $props();
 
@@ -41,6 +43,7 @@
 		const id = deviceId;
 		const selectedRoute = route;
 		const selectedSegment = segment;
+		const selectedCamera = camera;
 		imageUrl = '';
 		failed = false;
 		if (!visible || !available) return;
@@ -53,6 +56,7 @@
 					getPeer(id),
 					selectedRoute,
 					selectedSegment,
+					selectedCamera,
 					controller.signal
 				);
 				if (controller.signal.aborted) return;
@@ -76,7 +80,7 @@
 		<span class="text-xs">{t('No thumbnail')}</span>
 	{:else if imageUrl}
 		<img
-			class="absolute inset-0 h-full w-full object-cover"
+			class="absolute inset-0 h-full w-full object-contain"
 			src={imageUrl}
 			alt=""
 			onerror={() => (failed = true)}

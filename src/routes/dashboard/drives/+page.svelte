@@ -15,6 +15,7 @@
 	let listRevision = $state(0);
 	let day = $state<string>();
 	let days = $derived(groupSegments(drives));
+	let recordingDates = $derived([...days.keys()].filter((date) => date !== 'unknown'));
 	let daySegments = $derived(days.get(day ?? '') ?? []);
 	let player = $state<HTMLElement>();
 	let route = $state('');
@@ -50,8 +51,11 @@
 		for (const drive of drives) {
 			const first = drive.segs.reduce((min, value) => Math.min(min, value), Infinity);
 			for (const segment of drive.segs) {
-				// SunnyConf summaries give the first indexed timestamp, not individual timestamps.
-				const time = drive.start_unix > 0 ? (drive.start_unix + (segment - first) * 60) * 1000 : 0;
+				// Older SunnyConf versions only provide the route start time.
+				const start =
+					drive.segment_start_unix?.[segment] ??
+					(drive.start_unix > 0 ? drive.start_unix + (segment - first) * 60 : 0);
+				const time = start > 0 ? Math.round(start * 1000) : 0;
 				const date = new Date(time);
 				const day =
 					time && Number.isFinite(date.getTime())
@@ -195,18 +199,26 @@
 				<div class="grid gap-3 sm:grid-cols-2">
 					<div class="grid gap-1">
 						<label for="drive-date">{t('Recording date')}</label>
-						<select
+						<input
 							id="drive-date"
-							class="select w-full"
-							value={day}
+							type="date"
+							class="input w-full min-w-0"
+							value={day === 'unknown' ? '' : (day ?? '')}
+							min={recordingDates.at(-1)}
+							max={recordingDates[0]}
+							disabled={recordingDates.length === 0}
 							onchange={(event) => selectDay(event.currentTarget.value)}
-						>
-							{#each days.keys() as date (date)}
-								<option value={date}
-									>{date === 'unknown' ? t('Unknown recording date') : date}</option
-								>
-							{/each}
-						</select>
+						/>
+						{#if days.has('unknown')}
+							<button
+								type="button"
+								class="btn justify-self-start btn-outline btn-sm"
+								aria-pressed={day === 'unknown'}
+								onclick={() => selectDay('unknown')}
+							>
+								{t('Unknown recording date')}
+							</button>
+						{/if}
 					</div>
 					<div class="grid gap-1">
 						<label for="drive-camera">{t('Camera')}</label>
@@ -256,7 +268,10 @@
 				</a>
 			{/if}
 		{/if}
-		{#if !listLoading && !listError && deviceId}
+		{#if !listLoading && !listError && deviceId && days.size > 0}
+			{#if daySegments.length === 0}
+				<p role="status">{t('No recordings for this date.')}</p>
+			{/if}
 			{#key deviceId}
 				<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 					{#each daySegments as recording (recording.drive.route + '/' + recording.segment)}
@@ -270,7 +285,9 @@
 									{deviceId}
 									route={recording.drive.route}
 									segment={recording.segment}
-									available={recording.drive.thumbs?.includes(recording.segment) ?? true}
+									{camera}
+									available={camera !== 'q' ||
+										(recording.drive.thumbs?.includes(recording.segment) ?? true)}
 								/>
 								<span class="flex flex-wrap items-center justify-between gap-x-2 px-2 py-2 text-sm">
 									<span>{t('Segment {number}', { number: recording.segment + 1 })}</span>

@@ -13,6 +13,7 @@ export interface Drive {
 	start_unix: number;
 	segs: number[];
 	thumbs?: number[];
+	segment_start_unix?: Record<string, number>;
 }
 
 export function listDrives(peer: Peer, signal: AbortSignal) {
@@ -31,11 +32,13 @@ export async function loadThumbnail(
 	peer: Pick<Peer, 'origin' | 'token'>,
 	route: string,
 	segment: number,
+	camera: Camera,
 	signal: AbortSignal
 ) {
 	validateSegment(route, segment);
-	const response = await requestResponse(peer, `/drives/${route}/thumb/${segment}`, {
-		signal: AbortSignal.any([signal, AbortSignal.timeout(6500)])
+	const path = camera === 'q' ? `thumb/${segment}` : `thumb/${camera}/${segment}`;
+	const response = await requestResponse(peer, `/drives/${route}/${path}`, {
+		signal: AbortSignal.any([signal, AbortSignal.timeout(camera === 'q' ? 6500 : 15_000)])
 	});
 	return response.blob();
 }
