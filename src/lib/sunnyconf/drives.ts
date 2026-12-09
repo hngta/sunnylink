@@ -12,12 +12,32 @@ export interface Drive {
 	route: string;
 	start_unix: number;
 	segs: number[];
+	thumbs?: number[];
 }
 
 export function listDrives(peer: Peer, signal: AbortSignal) {
 	return request<{ drives: Drive[]; indexing?: { running?: boolean } }>(peer, '/drives', {
 		signal
 	});
+}
+
+function validateSegment(route: string, segment: number) {
+	if (!/^[0-9a-f]{8}--[0-9a-f]{10}$/.test(route) || !Number.isSafeInteger(segment) || segment < 0) {
+		throw new DeviceError('invalid_segment', 400);
+	}
+}
+
+export async function loadThumbnail(
+	peer: Pick<Peer, 'origin' | 'token'>,
+	route: string,
+	segment: number,
+	signal: AbortSignal
+) {
+	validateSegment(route, segment);
+	const response = await requestResponse(peer, `/drives/${route}/thumb/${segment}`, {
+		signal: AbortSignal.any([signal, AbortSignal.timeout(6500)])
+	});
+	return response.blob();
 }
 
 export async function loadVideo(
@@ -27,13 +47,7 @@ export async function loadVideo(
 	segment: number,
 	signal: AbortSignal
 ) {
-	if (
-		!/^[0-9a-f]{8}--[0-9a-f]{10}$/.test(drive.route) ||
-		!Number.isSafeInteger(segment) ||
-		segment < 0
-	) {
-		throw new DeviceError('invalid_segment', 400);
-	}
+	validateSegment(drive.route, segment);
 	const path = `/drives/${drive.route}`;
 	try {
 		const response = await requestResponse(peer, `${path}/video/${camera}/${segment}.mp4`, {

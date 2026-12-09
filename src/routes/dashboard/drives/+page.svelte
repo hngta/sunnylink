@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import DriveThumbnail from '$lib/components/DriveThumbnail.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { deviceState } from '$lib/stores/device.svelte';
 	import { DeviceError, getPeer } from '$lib/sunnyconf/connection';
@@ -11,6 +13,10 @@
 	let listLoading = $state(false);
 	let listError = $state('');
 	let listRevision = $state(0);
+	let day = $state<string>();
+	let days = $derived(groupSegments(drives));
+	let daySegments = $derived(days.get(day ?? '') ?? []);
+	let player = $state<HTMLElement>();
 	let route = $state('');
 	let drive = $derived(drives.find((item) => item.route === route));
 	let segment = $state<number | undefined>();
@@ -37,10 +43,57 @@
 			: 'Could not load video. Check the device connection and try again.';
 	}
 
-	function driveLabel(item: Drive) {
-		return item.start_unix > 0
-			? new Date(item.start_unix * 1000).toLocaleString(locale.language === 'zh' ? 'zh-CN' : 'en')
-			: item.route;
+	type Recording = { drive: Drive; segment: number; time: number };
+
+	function groupSegments(drives: Drive[]) {
+		const groups = new Map<string, Recording[]>();
+		for (const drive of drives) {
+			const first = drive.segs.reduce((min, value) => Math.min(min, value), Infinity);
+			for (const segment of drive.segs) {
+				// SunnyConf summaries give the first indexed timestamp, not individual timestamps.
+				const time = drive.start_unix > 0 ? (drive.start_unix + (segment - first) * 60) * 1000 : 0;
+				const date = new Date(time);
+				const day =
+					time && Number.isFinite(date.getTime())
+						? [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+								.map((value) => String(value).padStart(2, '0'))
+								.join('-')
+						: 'unknown';
+				const recordings = groups.get(day) ?? [];
+				recordings.push({ drive, segment, time: Number.isFinite(date.getTime()) ? time : 0 });
+				groups.set(day, recordings);
+			}
+		}
+		return new Map(
+			[...groups]
+				.sort(([a], [b]) =>
+					a === b ? 0 : a === 'unknown' ? 1 : b === 'unknown' ? -1 : b.localeCompare(a)
+				)
+				.map(([day, recordings]) => [
+					day,
+					recordings.sort((a, b) => b.time - a.time || b.segment - a.segment)
+				])
+		);
+	}
+
+	function formatTime(time: number) {
+		return new Date(time).toLocaleTimeString(locale.language === 'zh' ? 'zh-CN' : 'en', {
+			hour: '2-digit',
+			minute: '2-digit'
+		});
+	}
+
+	function selectDay(next: string) {
+		day = next;
+		route = '';
+		segment = undefined;
+	}
+
+	async function play(recording: Recording) {
+		route = recording.drive.route;
+		segment = recording.segment;
+		await tick();
+		player?.focus();
 	}
 
 	$effect(() => {
@@ -60,6 +113,8 @@
 				const result = await listDrives(getPeer(id), controller.signal);
 				if (controller.signal.aborted) return;
 				drives = result.drives;
+				const available = groupSegments(result.drives);
+				if (!day || !available.has(day)) day = available.keys().next().value;
 				indexing = !!result.indexing?.running;
 			} catch (error) {
 				if (!controller.signal.aborted) listError = errorMessage(error, 'list');
@@ -134,47 +189,41 @@
 					{t('The device is indexing recordings. Refresh to see newly indexed trips.')}
 				</p>
 			{/if}
-			{#if drives.length === 0}
+			{#if days.size === 0}
 				{#if !indexing}<p>{t('No drive recordings found.')}</p>{/if}
 			{:else}
-				<div class="grid gap-1">
-					<label for="drive-trip">{t('Trip')}</label>
-					<select
-						id="drive-trip"
-						class="select w-full"
-						bind:value={route}
-						onchange={(event) => {
-							segment = drives.find((item) => item.route === event.currentTarget.value)?.segs[0];
-						}}
-					>
-						<option value="" disabled>{t('Select a trip')}</option>
-						{#each drives as item (item.route)}
-							<option value={item.route}>{driveLabel(item)}</option>
-						{/each}
-					</select>
+				<div class="grid gap-3 sm:grid-cols-2">
+					<div class="grid gap-1">
+						<label for="drive-date">{t('Recording date')}</label>
+						<select
+							id="drive-date"
+							class="select w-full"
+							value={day}
+							onchange={(event) => selectDay(event.currentTarget.value)}
+						>
+							{#each days.keys() as date (date)}
+								<option value={date}
+									>{date === 'unknown' ? t('Unknown recording date') : date}</option
+								>
+							{/each}
+						</select>
+					</div>
+					<div class="grid gap-1">
+						<label for="drive-camera">{t('Camera')}</label>
+						<select id="drive-camera" class="select w-full" bind:value={camera}>
+							{#each Object.entries(cameras) as [value, label] (value)}
+								<option {value}>{t(label)}</option>
+							{/each}
+						</select>
+					</div>
 				</div>
 			{/if}
 		{/if}
 
-		{#if drive?.segs.length}
-			<div class="grid gap-3 sm:grid-cols-2">
-				<div class="grid gap-1">
-					<label for="drive-segment">{t('Segment')}</label>
-					<select id="drive-segment" class="select w-full" bind:value={segment}>
-						{#each drive.segs as number (number)}
-							<option value={number}>{t('Segment {number}', { number: number + 1 })}</option>
-						{/each}
-					</select>
-				</div>
-				<div class="grid gap-1">
-					<label for="drive-camera">{t('Camera')}</label>
-					<select id="drive-camera" class="select w-full" bind:value={camera}>
-						{#each Object.entries(cameras) as [value, label] (value)}
-							<option {value}>{t(label)}</option>
-						{/each}
-					</select>
-				</div>
-			</div>
+		{#if drive && segment !== undefined}
+			<h2 bind:this={player} tabindex="-1" class="font-semibold">
+				{t('Segment {number}', { number: segment + 1 })}
+			</h2>
 			{#if videoLoading}
 				<p role="status">{t('Loading video…')}</p>
 			{:else if videoError}
@@ -206,6 +255,32 @@
 					{t('Download MP4')}
 				</a>
 			{/if}
+		{/if}
+		{#if !listLoading && !listError && deviceId}
+			{#key deviceId}
+				<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+					{#each daySegments as recording (recording.drive.route + '/' + recording.segment)}
+						<li>
+							<button
+								class="w-full overflow-hidden rounded-lg border border-[var(--sl-border)] text-start hover:border-primary focus-visible:outline-2"
+								aria-pressed={recording.drive.route === route && recording.segment === segment}
+								onclick={() => play(recording)}
+							>
+								<DriveThumbnail
+									{deviceId}
+									route={recording.drive.route}
+									segment={recording.segment}
+									available={recording.drive.thumbs?.includes(recording.segment) ?? true}
+								/>
+								<span class="flex flex-wrap items-center justify-between gap-x-2 px-2 py-2 text-sm">
+									<span>{t('Segment {number}', { number: recording.segment + 1 })}</span>
+									<span>{recording.time ? formatTime(recording.time) : recording.drive.route}</span>
+								</span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/key}
 		{/if}
 	</section>
 </div>

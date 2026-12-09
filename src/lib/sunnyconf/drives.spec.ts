@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { loadVideo } from './drives';
+import { loadThumbnail, loadVideo } from './drives';
 
 const peer = { origin: 'http://device.test:8765', token: 'test-token' };
 const drive = { route: '00000000--123456789a', start_unix: 0, segs: [25] };
@@ -10,6 +10,22 @@ vi.mock('./drive-remux', () => ({
 }));
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('fetches a segment thumbnail through the paired device without requesting video', async () => {
+	const fetch = vi
+		.fn()
+		.mockResolvedValue(new Response(new Blob(['thumbnail'], { type: 'image/jpeg' })));
+	vi.stubGlobal('fetch', fetch);
+
+	const image = await loadThumbnail(peer, drive.route, 25, signal);
+
+	expect(image.type).toBe('image/jpeg');
+	expect(fetch).toHaveBeenCalledTimes(1);
+	expect(fetch.mock.calls[0]?.[0]).toBe(`${peer.origin}/drives/${drive.route}/thumb/25`);
+	expect(new Headers(fetch.mock.calls[0]?.[1].headers).get('Authorization')).toBe(
+		'Bearer test-token'
+	);
+});
 
 it('fetches raw standard-definition video using pairing after no_segment', async () => {
 	const fetch = vi

@@ -28,6 +28,9 @@ const zh: Record<string, string> = {
 		'无法加载行车记录，请检查设备连接后重试。',
 	'The device rejected the pairing credentials. Pair the device again.':
 		'设备拒绝了配对凭据，请重新配对。',
+	'Recording date': '记录日期',
+	'Unknown recording date': '日期未知',
+	'No thumbnail': '暂无预览',
 	'Select a trip': '选择行程',
 	Trip: '行程',
 	Segment: '分段',
