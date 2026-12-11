@@ -46,6 +46,8 @@ const zh: Record<string, string> = {
 	'Wide road (HD)': '广角道路（高清）',
 	'Driver (HD)': '驾驶员（高清）',
 	'Loading video…': '正在加载影像…',
+	'The recording file exists, but the device could not package it as MP4.':
+		'录像文件存在，但设备封装 MP4 失败。',
 	'Video is unavailable for this segment and camera.': '该分段没有可用的机位影像。',
 	'Could not load video. Check the device connection and try again.':
 		'无法加载影像，请检查设备连接后重试。',

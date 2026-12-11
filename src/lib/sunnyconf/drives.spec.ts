@@ -42,10 +42,13 @@ it.each(['road', 'wide', 'driver'] as const)(
 	}
 );
 
-it('fetches raw standard-definition video using pairing after no_segment', async () => {
+it.each([
+	[404, 'no_segment'],
+	[500, 'video_remux_failed']
+] as const)('fetches raw standard-definition video after HTTP %s (%s)', async (status, error) => {
 	const fetch = vi
 		.fn()
-		.mockResolvedValueOnce(Response.json({ error: 'no_segment' }, { status: 404 }))
+		.mockResolvedValueOnce(Response.json({ error }, { status }))
 		.mockResolvedValueOnce(new Response(new Uint8Array([0x47])));
 	vi.stubGlobal('fetch', fetch);
 
@@ -75,7 +78,8 @@ it.each([
 	['q', 401, 'unauthorized'],
 	['q', 403, 'forbidden'],
 	['q', 404, 'not_found'],
-	['road', 404, 'no_segment']
+	['road', 404, 'no_segment'],
+	['road', 500, 'video_remux_failed']
 ] as const)('does not fall back from %s on HTTP %s (%s)', async (camera, status, error) => {
 	const fetch = vi.fn().mockResolvedValue(Response.json({ error }, { status }));
 	vi.stubGlobal('fetch', fetch);

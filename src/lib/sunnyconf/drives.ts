@@ -64,8 +64,10 @@ export async function loadVideo(
 		if (
 			camera !== 'q' ||
 			!(error instanceof DeviceError) ||
-			error.status !== 404 ||
-			error.message !== 'no_segment'
+			!(
+				(error.status === 404 && error.message === 'no_segment') ||
+				(error.status === 500 && error.message === 'video_remux_failed')
+			)
 		) {
 			throw error;
 		}

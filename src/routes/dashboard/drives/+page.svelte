@@ -33,6 +33,9 @@
 			if (error.status === 401 || error.status === 403) {
 				return 'The device rejected the pairing credentials. Pair the device again.';
 			}
+			if (kind === 'video' && error.status === 500 && error.message === 'video_remux_failed') {
+				return 'The recording file exists, but the device could not package it as MP4.';
+			}
 			if (error.status === 404 && error.message !== 'device_not_paired') {
 				return kind === 'list'
 					? 'This SunnyConf version does not provide the recordings API.'
