@@ -6,15 +6,11 @@
 	let { deviceId }: { deviceId: string } = $props();
 	let loading = $state(false);
 	let failed = $state(false);
-	let url = $state('');
-	let filename = $state('');
 	let controller: AbortController | undefined;
 
-	async function prepareExport() {
+	async function exportConfig() {
 		const pending = new AbortController();
 		controller = pending;
-		if (url) URL.revokeObjectURL(url);
-		url = '';
 		loading = true;
 		failed = false;
 		try {
@@ -23,10 +19,21 @@
 			});
 			if (pending.signal.aborted) return;
 			if (backup?.sunnyconf_backup !== 1) throw new Error('Invalid SunnyConf backup');
-			filename = `sunnyconf-settings-${new Date().toISOString().slice(0, 10)}.json`;
-			url = URL.createObjectURL(
+			const url = URL.createObjectURL(
 				new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
 			);
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = `sunnyconf-settings-${new Date().toISOString().slice(0, 10)}.json`;
+			link.hidden = true;
+			document.body.append(link);
+			try {
+				link.click();
+			} finally {
+				link.remove();
+				// Give the browser time to open the blob before releasing it.
+				setTimeout(() => URL.revokeObjectURL(url), 1000);
+			}
 		} catch {
 			if (!pending.signal.aborted) failed = true;
 		} finally {
@@ -36,18 +43,12 @@
 
 	onDestroy(() => {
 		controller?.abort();
-		if (url) URL.revokeObjectURL(url);
 	});
 </script>
 
-<div class="flex flex-wrap items-center gap-2">
-	<button type="button" class="btn btn-outline btn-sm" disabled={loading} onclick={prepareExport}>
-		{t(loading ? 'Reading device settings…' : 'Export Settings JSON')}
-	</button>
-	{#if url}
-		<a class="btn btn-sm btn-primary" href={url} download={filename}>{t('Download JSON')}</a>
-	{/if}
-</div>
+<button type="button" class="btn btn-outline btn-sm" disabled={loading} onclick={exportConfig}>
+	{t(loading ? 'Reading device settings…' : 'Export Settings JSON')}
+</button>
 {#if failed}
 	<p class="mt-2 text-sm text-error" role="alert">
 		{t('Could not export settings. Check the device connection and try again.')}

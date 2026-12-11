@@ -23,7 +23,6 @@ const zh: Record<string, string> = {
 	'No recordings for this date.': '这一天没有行车记录。',
 	'Export Settings JSON': '导出配置 JSON',
 	'Reading device settings…': '正在读取设备配置…',
-	'Download JSON': '下载 JSON',
 	'Could not export settings. Check the device connection and try again.':
 		'无法导出配置。请检查设备连接后重试。',
 	'The device is indexing recordings. Refresh to see newly indexed trips.':
