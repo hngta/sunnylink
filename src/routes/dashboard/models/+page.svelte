@@ -5,7 +5,8 @@
 	import { authState, localSession } from '$lib/sunnyconf/session.svelte';
 	import { Athenav0Client } from '$lib/api/client';
 	import { checkDeviceStatus, fetchSettingsAsync, fetchDeviceMessage } from '$lib/api/device';
-	import { isModelManifest, type ModelBundle } from '$lib/types/models';
+	import type { ModelBundle } from '$lib/types/models';
+	import { loadModelCatalog, modelBundles } from '$lib/utils/modelCatalog';
 	import {
 		SETTINGS_DEFINITIONS,
 		MODEL_SETTINGS,
@@ -596,36 +597,6 @@
 		}
 	});
 
-	async function fetchModelJsonFromUrl(url: string): Promise<ModelBundle[] | null> {
-		const controller = new AbortController();
-		const timeoutId = setTimeout(() => controller.abort('Model JSON fetch timeout'), 15_000);
-
-		try {
-			const response = await fetch(url, { signal: controller.signal });
-			if (!response.ok) {
-				console.error(`Failed to fetch model JSON: ${response.status} ${response.statusText}`);
-				return null;
-			}
-
-			const json = await response.json();
-			if (isModelManifest(json)) {
-				return json.bundles;
-			}
-
-			console.warn('Model JSON from URL is invalid');
-			return null;
-		} catch (e) {
-			if ((e as { name?: string })?.name === 'AbortError') {
-				console.error('Model JSON fetch timed out');
-			} else {
-				console.error('Error fetching model JSON from URL:', e);
-			}
-			return null;
-		} finally {
-			clearTimeout(timeoutId);
-		}
-	}
-
 	function decodeActiveJsonUrls(value: unknown): { qcom?: string; chestnut?: string } | null {
 		let parsed: unknown = value;
 		if (typeof parsed === 'string') {
@@ -715,20 +686,11 @@
 			return null;
 		}
 
-		const cacheParam = keys
-			.map((candidate) => result.items?.find((i) => i.key === candidate))
-			.find((p) => p !== undefined);
-		if (!cacheParam) {
-			console.warn(`${keys.join('/')} not returned by device`);
-			return null;
+		for (const key of keys) {
+			const param = result.items.find((item) => item.key === key);
+			const bundles = param && modelBundles(decodeParamValue(param));
+			if (bundles) return bundles;
 		}
-
-		const decoded = decodeParamValue(cacheParam);
-		if (isModelManifest(decoded)) {
-			return decoded.bundles;
-		}
-
-		console.warn(`${cacheParam.key} is not a valid model manifest`);
 		return null;
 	}
 
@@ -839,87 +801,24 @@
 					}
 				}
 
+				const load = async (key: string | undefined, url: string | undefined, big: boolean) => {
+					const bundles = await loadModelCatalog(
+						() => fetchModelsCacheFromDevice(did, token, key),
+						url
+					);
+					if (!bundles || did !== deviceState.selectedDeviceId) return;
+					if (big) chestnutModelList = bundles;
+					else qcomModelList = bundles;
+				};
 				if (dualModelDevice) {
-					if (urlMap) {
-						// Fetch both catalogs in parallel directly from their URLs
-						const [qcomBundles, chestnutBundles] = await Promise.all([
-							urlMap.qcom ? fetchModelJsonFromUrl(urlMap.qcom) : Promise.resolve(null),
-							urlMap.chestnut ? fetchModelJsonFromUrl(urlMap.chestnut) : Promise.resolve(null)
-						]);
-						if (did !== deviceState.selectedDeviceId) return;
-						if (qcomBundles) {
-							qcomModelList = qcomBundles;
-						}
-						if (chestnutBundles) {
-							chestnutModelList = chestnutBundles;
-						}
-
-						// Fallback: if a catalog failed to load from its URL, pull the json
-						// directly from the device.
-						if (!qcomBundles) {
-							const fromDevice = await fetchModelsCacheFromDevice(
-								did,
-								token,
-								'ModelManager_ModelsCache'
-							);
-							if (did !== deviceState.selectedDeviceId) return;
-							if (fromDevice) {
-								qcomModelList = fromDevice;
-							}
-						}
-						if (!chestnutBundles) {
-							const fromDevice = await fetchModelsCacheFromDevice(
-								did,
-								token,
-								'ModelManager_ModelsCache_Chestnut'
-							);
-							if (did !== deviceState.selectedDeviceId) return;
-							if (fromDevice) {
-								chestnutModelList = fromDevice;
-							}
-						}
-					} else {
-						// No URL map (missing or invalid) — pull both catalogs from the device
-						console.warn(
-							'ModelManager_ActiveJson did not contain a valid {qcom, chestnut} URL map — falling back to device cache'
-						);
-						const [qcomBundles, chestnutBundles] = await Promise.all([
-							fetchModelsCacheFromDevice(did, token, 'ModelManager_ModelsCache'),
-							fetchModelsCacheFromDevice(did, token, 'ModelManager_ModelsCache_Chestnut')
-						]);
-						if (did !== deviceState.selectedDeviceId) return;
-						if (qcomBundles) {
-							qcomModelList = qcomBundles;
-						}
-						if (chestnutBundles) {
-							chestnutModelList = chestnutBundles;
-						}
-					}
+					await Promise.all([
+						load('ModelManager_ModelsCache', urlMap?.qcom, false),
+						load('ModelManager_ModelsCache_Chestnut', urlMap?.chestnut, true)
+					]);
 				} else {
-					// Legacy single-model device
-					if (legacyActiveJsonUrl) {
-						const bundles = await fetchModelJsonFromUrl(legacyActiveJsonUrl);
-						if (did !== deviceState.selectedDeviceId) return;
-						if (bundles) {
-							qcomModelList = bundles;
-						} else {
-							console.warn('Failed to fetch model JSON from URL — falling back to device cache');
-							const fromDevice = await fetchModelsCacheFromDevice(did, token);
-							if (did !== deviceState.selectedDeviceId) return;
-							if (fromDevice) {
-								qcomModelList = fromDevice;
-							}
-						}
-					} else {
-						// Fallback: pull the json directly from the device
-						console.warn('ModelManager_ActiveJson not found — falling back to device cache');
-						const fromDevice = await fetchModelsCacheFromDevice(did, token);
-						if (did !== deviceState.selectedDeviceId) return;
-						if (fromDevice) {
-							qcomModelList = fromDevice;
-						}
-					}
+					await load(undefined, legacyActiveJsonUrl, false);
 				}
+				if (did !== deviceState.selectedDeviceId) return;
 
 				currentSmallModelShortName = activeBundleParam
 					? activeKeyFromBundle(decodeParamValue(activeBundleParam))
@@ -1015,19 +914,14 @@
 			if (refreshDid !== deviceState.selectedDeviceId) return;
 
 			const chestnut = deviceState.deviceTelemetry[refreshDid]?.chestnutPresent ?? false;
+			const bigSyncKey =
+				bigActiveBundleParam === 'ModelManager_ActiveBundleUSBGPU'
+					? 'ModelManager_LastSyncTime_USBGPU'
+					: 'ModelManager_LastSyncTime_Chestnut';
 			const syncKeys =
 				dualModelSupport === false
-					? chestnut
-						? [
-								'ModelManager_LastSyncTime_Chestnut',
-								'ModelManager_LastSyncTime_USBGPU' // legacy
-							]
-						: ['ModelManager_LastSyncTime']
-					: [
-							'ModelManager_LastSyncTime',
-							'ModelManager_LastSyncTime_Chestnut',
-							'ModelManager_LastSyncTime_USBGPU' // legacy
-						];
+					? [chestnut ? bigSyncKey : 'ModelManager_LastSyncTime']
+					: ['ModelManager_LastSyncTime', bigSyncKey];
 			await Athenav0Client.POST('/settings/{deviceId}', {
 				params: {
 					path: {

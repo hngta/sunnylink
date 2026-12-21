@@ -123,8 +123,11 @@ async function write(peer: Peer, input: Request) {
 		if (
 			[
 				'ModelManager_DownloadIndex',
+				'ModelManager_DownloadRef',
 				'ModelManager_ClearCache',
-				'ModelManager_LastSyncTime'
+				'ModelManager_LastSyncTime',
+				'ModelManager_LastSyncTime_Chestnut',
+				'ModelManager_LastSyncTime_USBGPU'
 			].includes(key)
 		)
 			continue;
