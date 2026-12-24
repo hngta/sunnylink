@@ -412,7 +412,8 @@
 				[
 					{
 						key: 'OsmDbUpdatesCheck',
-						value: encodeParamValue({ key: 'OsmDbUpdatesCheck', value: true, type: 'Bool' })
+						value: encodeParamValue({ key: 'OsmDbUpdatesCheck', value: true, type: 'Bool' }),
+						is_compressed: false
 					}
 				],
 				token
