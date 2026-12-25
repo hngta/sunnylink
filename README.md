@@ -10,7 +10,7 @@ or a resolvable `.local` hostname (default port `8765`). The browser stores the
 device pairing, not the pairing code. Logto and the SunnyLink cloud are not used.
 
 Run `pnpm install --frozen-lockfile`, then `pnpm dev` for development or
-`pnpm build` for a regular static web build. Use local HTTP hosting if the browser
+`pnpm build:web` for a regular static web build. Use local HTTP hosting if the browser
 blocks access from an HTTPS page to an HTTP device. Model and map downloads
 are initiated by the device and may still require internet access.
 
@@ -20,6 +20,19 @@ are initiated by the device and may still require internet access.
 
 本仓库的 `main` 保留上游版本，`dev` 基于参考仓库的 `hunt`，并提供下述单文件构建。
 参考仓库的分支关系见[分支维护指南](docs/branch-maintenance.md)。
+
+## Cloudflare 自动构建（dev-cf）
+
+在 Cloudflare 连接 GitHub 仓库 `hngta/sunnylink`，生产分支选择 `dev-cf`，
+根目录使用仓库根目录，构建命令为 `pnpm build`。构建只发布 `build-cf/index.html`，
+不要将中间目录 `build` 作为发布目录。
+
+- Workers Builds：Worker 名称为 `sunnylink`（与 `wrangler.jsonc` 一致），部署命令为 `npx wrangler deploy`。
+- Pages：框架预设选 None，输出目录为 `build-cf`，无需 Workers 部署命令。
+
+启用自动部署后，推送到 `dev-cf` 才会更新生产站点；`dev` 不会自动合入。
+Cloudflare 只托管网页，不代理设备。配对时手动填写局域网地址；若浏览器阻止
+HTTPS 网页访问 HTTP 设备，请改用局域网 HTTP 托管。
 
 ## Offline single-file build
 

@@ -2,6 +2,6 @@
   "name": "sunnylink",
   "compatibility_date": "2026-12-08",
   "assets": {
-    "directory": "./build"
+    "directory": "./build-cf"
   }
 }

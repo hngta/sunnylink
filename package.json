@@ -8,7 +8,8 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
+		"build": "node scripts/export-offline.mjs --cloudflare",
+		"build:web": "vite build",
 		"build:offline": "node scripts/export-offline.mjs",
 		"preview": "vite preview",
 		"start": "vite preview --host",

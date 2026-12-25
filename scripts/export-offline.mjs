@@ -6,7 +6,10 @@ import { build as bundle } from 'vite';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = resolve(root, 'build');
-const out = resolve(root, 'build-offline');
+const cloudflare = process.argv[2] === '--cloudflare';
+const directory = cloudflare ? 'build-cf' : 'build-offline';
+const filename = cloudflare ? 'index.html' : 'SunnyLink-Offline.html';
+const out = resolve(root, directory);
 const buildApp = process.argv[2] !== '--pack-only';
 
 if (buildApp) {
@@ -107,5 +110,8 @@ const start = html
 		() => '<script type="module">' + script.replace(/<\/script/gi, '<\\/script') + '</script>'
 	);
 await mkdir(out, { recursive: true });
-await writeFile(resolve(out, 'SunnyLink-Offline.html'), start);
-console.log('Wrote build-offline/SunnyLink-Offline.html');
+if (cloudflare && (await readdir(out)).some((file) => file !== filename)) {
+	throw new Error('Unexpected files in build-cf; refusing to publish extra assets');
+}
+await writeFile(resolve(out, filename), start);
+console.log(`Wrote ${directory}/${filename}`);
